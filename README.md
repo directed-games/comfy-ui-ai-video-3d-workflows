@@ -1,10 +1,10 @@
 # comfy-ui-video-workflows
 
-Production ComfyUI workflows for AI video from IDNN Productions: dialogue with lip sync, singing, dance, motion and
+Production ComfyUI workflows for AI video from Directed Games: dialogue with lip sync, singing, dance, motion and
 B-roll, relighting, and voice. All video models are open weights and run locally (tested on an RTX 4090, 24 GB,
 ComfyUI 0.44). Each workflow carries a **how to use** note on the canvas with its inputs, limits and timings.
 
-Companion tool: [comfy-ui-agentic-storyboard](https://github.com/idnn-productions/comfy-ui-agentic-storyboard) plans
+Companion tool: [comfy-ui-agentic-storyboard](https://github.com/directed-games/comfy-ui-agentic-storyboard) plans
 the shots these workflows render.
 
 ## Workflows
