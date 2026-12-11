@@ -74,6 +74,21 @@ def check_pipeline():
         ap = entry.get("api_graph")
         if not ap or not os.path.isfile(os.path.join(REPO, str(ap))):
             errors.append(f"pipeline.json: video.workflows.{wid} missing api_graph ({ap})")
+            continue
+        try:
+            vg = json.load(open(os.path.join(REPO, ap), encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            errors.append(f"pipeline.json: video.workflows.{wid} unreadable ({e})")
+            continue
+        by_t = {}
+        for vnode in vg.values():
+            by_t.setdefault(vnode.get("_meta", {}).get("title"), []).append(vnode)
+        for pname, spec in (entry.get("params") or {}).items():
+            matched = by_t.get(spec.get("title"), [])
+            if not matched:
+                errors.append(f"pipeline.json: {wid}.{pname} missing node titled {spec.get('title')}")
+            elif spec.get("input") not in matched[0].get("inputs", {}):
+                errors.append(f"pipeline.json: {wid}.{pname} node {spec.get('title')} has no input {spec.get('input')}")
     try:
         with open(os.path.join(REPO, pipeline["multiview"]), encoding="utf-8") as f:
             graph = json.load(f)

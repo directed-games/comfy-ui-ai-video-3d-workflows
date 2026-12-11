@@ -198,48 +198,20 @@
    "title": "Resize ref 4"
   }
  },
- "59": {
-  "class_type": "ReferenceMultiLatent",
+ "69": {
+  "class_type": "LoadImage",
   "inputs": {
-   "positive": [
-    "9",
-    0
-   ],
-   "vae": [
-    "3",
-    0
-   ],
-   "resolution": "keep resolution",
-   "images.image0": [
-    "70",
-    0
-   ],
-   "images.image1": [
-    "71",
-    0
-   ],
-   "images.image2": [
-    "72",
-    0
-   ],
-   "images.image3": [
-    "73",
-    0
-   ],
-   "images.image4": [
-    "74",
-    0
-   ]
+   "image": "input.png"
   },
   "_meta": {
-   "title": "ReferenceMultiLatent"
+   "title": "in_image_5"
   }
  },
  "74": {
   "class_type": "ResizeImageMaskNode",
   "inputs": {
    "input": [
-    "59",
+    "69",
     0
    ],
    "resize_type": "stretch to multiple",
@@ -343,7 +315,7 @@
     0
    ],
    "images.image5": [
-    "59",
+    "69",
     0
    ]
   },
@@ -385,6 +357,43 @@
   },
   "_meta": {
    "title": "CLIP Text Encode (no LoRA)"
+  }
+ },
+ "59": {
+  "class_type": "ReferenceMultiLatent",
+  "inputs": {
+   "positive": [
+    "9",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "resolution": "keep resolution",
+   "images.image0": [
+    "70",
+    0
+   ],
+   "images.image1": [
+    "71",
+    0
+   ],
+   "images.image2": [
+    "72",
+    0
+   ],
+   "images.image3": [
+    "73",
+    0
+   ],
+   "images.image4": [
+    "74",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ReferenceMultiLatent"
   }
  },
  "19": {

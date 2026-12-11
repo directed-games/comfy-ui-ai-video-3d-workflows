@@ -35,7 +35,7 @@ DYNAMIC_WIDGET_MAPS = {
     },
     "SaveVideo": ["filename_prefix", "format", "format.codec", "format.codec.encoding", "format.codec.encoding.crf", "codec"],
     "CreateVideo": ["fps", "bit_depth", "color_space", "chroma_subsampling", "codec"],
-    "ElevenLabsV4TTS": ["text", "voice_id", "model_id", "stability", "similarity_boost", "style", "speed", "tail_ms"],
+    "ElevenLabsV4TTS": ["text", "voice_id", "seed", "control_after_generate", "stability", "similarity_boost", "speed", "shot_id"],
     "LatentSyncEnhanced": ["seed", "control_after_generate", "lips_expression", "inference_steps", "chunk_frames", "video_fps"],
     "VRAM_Debug": ["empty_cache", "gc_collect", "random_seed_behavior"],
     "CustomCombo": ["choice"],
@@ -488,11 +488,11 @@ def build_ideogram46_edit_api():
             "_meta": {"title": "in_height"},
         },
     }
-    # 5 reference image loaders (55..59) + 32px-grid Lanczos resizers (70..74)
+    # 5 reference image loaders (55, 56, 57, 58, 69 — keeping "59" free for ReferenceMultiLatent) + 32px resizers (70..74)
     magic_images = {}
     ref_images = {}
-    for idx in range(5):
-        load_id = str(55 + idx)
+    load_ids = ("55", "56", "57", "58", "69")
+    for idx, load_id in enumerate(load_ids):
         rs_id = str(70 + idx)
         g[load_id] = {
             "class_type": "LoadImage",

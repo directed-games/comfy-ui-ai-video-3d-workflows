@@ -33,7 +33,7 @@
         "vram_family": "ltx25",
         "est_minutes": 2,
         "params": {
-          "cfg": {"title": "in_cfg", "input": "cfg", "type": "float", "default": 1.0, "min": 1.0, "max": 8.0},
+          "cfg": {"title": "in_cfg", "input": "video_cfg", "type": "float", "default": 1.0, "min": 1.0, "max": 8.0},
           "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
           "tail": {"title": "in_tail_seconds", "input": "value", "type": "float", "default": 0.75, "min": 0.0, "max": 3.0},
           "voice_advance": {"title": "in_voice_advance_seconds", "input": "value", "type": "float", "default": 0.04, "min": 0.0, "max": 0.2},
@@ -89,7 +89,7 @@
         "vram_family": "ltx25",
         "est_minutes": 11,
         "params": {
-          "steps": {"title": "in_steps", "input": "value", "type": "int", "default": 30, "min": 12, "max": 50},
+          "steps": {"title": "in_steps", "input": "steps", "type": "int", "default": 30, "min": 12, "max": 50},
           "lips_expression": {"title": "in_latentsync", "input": "lips_expression", "type": "float", "default": 1.5, "min": 0.8, "max": 2.5},
           "latentsync_steps": {"title": "in_latentsync", "input": "inference_steps", "type": "int", "default": 30, "min": 10, "max": 50},
           "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
@@ -257,8 +257,8 @@
         "vram_family": "hunyuan",
         "est_minutes": 14,
         "params": {
-          "steps": {"title": "in_steps", "input": "value", "type": "int", "default": 20, "min": 10, "max": 40},
-          "cfg": {"title": "in_cfg", "input": "value", "type": "float", "default": 6.0, "min": 1.0, "max": 10.0}
+          "steps": {"title": "in_steps", "input": "steps", "type": "int", "default": 20, "min": 10, "max": 40},
+          "cfg": {"title": "in_cfg", "input": "cfg", "type": "float", "default": 6.0, "min": 1.0, "max": 10.0}
         }
       },
       "motion-wananimate2": {
