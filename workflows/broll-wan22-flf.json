@@ -703,10 +703,21 @@
    },
    "widgets_values": [
     "video/broll-wan22-flf",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/broll-wan22-flf",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 80,
@@ -1018,7 +1029,7 @@
     5.0
    ],
    "widgets_values_named": {
-    "value": 9
+    "value": 5.0
    }
   },
   {
@@ -1090,7 +1101,7 @@
     "ceil((a * 16 - 1) / 4) * 4 + 1"
    ],
    "widgets_values_named": {
-    "expression": "a/2"
+    "expression": "ceil((a * 16 - 1) / 4) * 4 + 1"
    },
    "title": "num_frames (4n+1 at 16 fps)"
   },

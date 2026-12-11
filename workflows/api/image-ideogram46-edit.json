@@ -1,0 +1,578 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "ideogram4",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "CLIPLoader"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoader",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "clip": [
+    "2",
+    0
+   ],
+   "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+   "strength_model": 0,
+   "strength_clip": 1
+  },
+  "_meta": {
+   "title": "Magic prompt LoRA (text encoder only)"
+  }
+ },
+ "5": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  },
+  "_meta": {
+   "title": "in_prompt"
+  }
+ },
+ "6": {
+  "class_type": "PrimitiveBoolean",
+  "inputs": {
+   "value": true
+  },
+  "_meta": {
+   "title": "in_use_magic_prompt"
+  }
+ },
+ "62": {
+  "class_type": "PrimitiveBoolean",
+  "inputs": {
+   "value": true
+  },
+  "_meta": {
+   "title": "in_use_snapback"
+  }
+ },
+ "63": {
+  "class_type": "PrimitiveBoolean",
+  "inputs": {
+   "value": true
+  },
+  "_meta": {
+   "title": "in_match_source_size"
+  }
+ },
+ "16": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 1024
+  },
+  "_meta": {
+   "title": "in_width"
+  }
+ },
+ "17": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 1024
+  },
+  "_meta": {
+   "title": "in_height"
+  }
+ },
+ "55": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "input.png"
+  },
+  "_meta": {
+   "title": "in_image_1"
+  }
+ },
+ "70": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "55",
+    0
+   ],
+   "resize_type": "stretch to multiple",
+   "resize_type.multiple": 32,
+   "scale_method": "lanczos"
+  },
+  "_meta": {
+   "title": "Resize ref 1"
+  }
+ },
+ "56": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "input.png"
+  },
+  "_meta": {
+   "title": "in_image_2"
+  }
+ },
+ "71": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "56",
+    0
+   ],
+   "resize_type": "stretch to multiple",
+   "resize_type.multiple": 32,
+   "scale_method": "lanczos"
+  },
+  "_meta": {
+   "title": "Resize ref 2"
+  }
+ },
+ "57": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "input.png"
+  },
+  "_meta": {
+   "title": "in_image_3"
+  }
+ },
+ "72": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "57",
+    0
+   ],
+   "resize_type": "stretch to multiple",
+   "resize_type.multiple": 32,
+   "scale_method": "lanczos"
+  },
+  "_meta": {
+   "title": "Resize ref 3"
+  }
+ },
+ "58": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "input.png"
+  },
+  "_meta": {
+   "title": "in_image_4"
+  }
+ },
+ "73": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "58",
+    0
+   ],
+   "resize_type": "stretch to multiple",
+   "resize_type.multiple": 32,
+   "scale_method": "lanczos"
+  },
+  "_meta": {
+   "title": "Resize ref 4"
+  }
+ },
+ "59": {
+  "class_type": "ReferenceMultiLatent",
+  "inputs": {
+   "positive": [
+    "9",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "resolution": "keep resolution",
+   "images.image0": [
+    "70",
+    0
+   ],
+   "images.image1": [
+    "71",
+    0
+   ],
+   "images.image2": [
+    "72",
+    0
+   ],
+   "images.image3": [
+    "73",
+    0
+   ],
+   "images.image4": [
+    "74",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ReferenceMultiLatent"
+  }
+ },
+ "74": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "input": [
+    "59",
+    0
+   ],
+   "resize_type": "stretch to multiple",
+   "resize_type.multiple": 32,
+   "scale_method": "lanczos"
+  },
+  "_meta": {
+   "title": "Resize ref 5"
+  }
+ },
+ "60": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "70",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Source image size"
+  }
+ },
+ "64": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "63",
+    0
+   ],
+   "on_false": [
+    "16",
+    0
+   ],
+   "on_true": [
+    "60",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Switch: target width"
+  }
+ },
+ "65": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "63",
+    0
+   ],
+   "on_false": [
+    "17",
+    0
+   ],
+   "on_true": [
+    "60",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Switch: target height"
+  }
+ },
+ "7": {
+  "class_type": "Ideogram46MagicPrompt",
+  "inputs": {
+   "clip": [
+    "4",
+    1
+   ],
+   "prompt": [
+    "5",
+    0
+   ],
+   "width": [
+    "64",
+    0
+   ],
+   "height": [
+    "65",
+    0
+   ],
+   "seed": 42,
+   "max_length": 8192,
+   "temperature": 0.7,
+   "top_k": 20,
+   "top_p": 0.8,
+   "images.image1": [
+    "55",
+    0
+   ],
+   "images.image2": [
+    "56",
+    0
+   ],
+   "images.image3": [
+    "57",
+    0
+   ],
+   "images.image4": [
+    "58",
+    0
+   ],
+   "images.image5": [
+    "59",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Ideogram46MagicPrompt"
+  }
+ },
+ "8": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "6",
+    0
+   ],
+   "on_false": [
+    "5",
+    0
+   ],
+   "on_true": [
+    "7",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Use the magic prompt caption"
+  }
+ },
+ "9": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "8",
+    0
+   ],
+   "clip": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIP Text Encode (no LoRA)"
+  }
+ },
+ "19": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "16",
+    0
+   ],
+   "height": [
+    "17",
+    0
+   ],
+   "batch_size": 1
+  },
+  "_meta": {
+   "title": "EmptyFlux2LatentImage"
+  }
+ },
+ "66": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "63",
+    0
+   ],
+   "on_false": [
+    "19",
+    0
+   ],
+   "on_true": [
+    "59",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Switch: target latent"
+  }
+ },
+ "10": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "KSamplerSelect"
+  }
+ },
+ "11": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 42
+  },
+  "_meta": {
+   "title": "in_seed"
+  }
+ },
+ "12": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "conditioning": [
+    "59",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicGuider"
+  }
+ },
+ "15": {
+  "class_type": "Ideogram4Scheduler",
+  "inputs": {
+   "steps": 12,
+   "width": [
+    "64",
+    0
+   ],
+   "height": [
+    "65",
+    0
+   ],
+   "mu": 1.25,
+   "std": 2.25,
+   "alpha": 0.25
+  },
+  "_meta": {
+   "title": "in_steps"
+  }
+ },
+ "13": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "11",
+    0
+   ],
+   "guider": [
+    "12",
+    0
+   ],
+   "sampler": [
+    "10",
+    0
+   ],
+   "sigmas": [
+    "15",
+    0
+   ],
+   "latent_image": [
+    "66",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "14": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "13",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "61": {
+  "class_type": "Ideogram46Snapback",
+  "inputs": {
+   "image": [
+    "14",
+    0
+   ],
+   "reference": [
+    "55",
+    0
+   ],
+   "change_threshold": 15,
+   "blur": 8,
+   "feather": 60,
+   "shade_match": true
+  },
+  "_meta": {
+   "title": "Ideogram46Snapback"
+  }
+ },
+ "67": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "62",
+    0
+   ],
+   "on_false": [
+    "14",
+    0
+   ],
+   "on_true": [
+    "61",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Switch: Snapback"
+  }
+ },
+ "18": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "67",
+    0
+   ],
+   "filename_prefix": "image/ideogram46-edit"
+  },
+  "_meta": {
+   "title": "out_image"
+  }
+ }
+}

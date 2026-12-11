@@ -33,7 +33,7 @@
      "links": null
     }
    ],
-   "title": "Load Last Frame",
+   "title": "in_end_image",
    "properties": {
     "Node name for S&R": "LoadImage",
     "cnr_id": "comfy-core",
@@ -52,7 +52,7 @@
     }
    },
    "widgets_values": [
-    "robot_hand_energy.png",
+    "end.png",
     "image"
    ]
   },
@@ -102,10 +102,22 @@
     }
    },
    "widgets_values": [
-    "video/movement-ltx25distilled-flfltx25-flf",
-    "auto",
+    "video/movement-ltx25distilled-flf",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
-   ]
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "video/movement-ltx25distilled-flf",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   },
+   "title": "out_video"
   },
   {
    "id": 251,
@@ -346,7 +358,7 @@
      "links": null
     }
    ],
-   "title": "Load First Frame",
+   "title": "in_start_image",
    "properties": {
     "Node name for S&R": "LoadImage",
     "cnr_id": "comfy-core",
@@ -365,7 +377,7 @@
     }
    },
    "widgets_values": [
-    "robot_hand.png",
+    "start.png",
     "image"
    ]
   }
@@ -743,7 +755,7 @@
        "secondTabWidth": 65
       },
       "widgets_values": [
-       512,
+       768,
        64,
        64,
        16
@@ -971,7 +983,7 @@
       },
       "widgets_values": [
        0,
-       0.7
+       1.0
       ]
      },
      {
@@ -1735,7 +1747,8 @@
       "widgets_values": [
        358144640282042,
        "randomize"
-      ]
+      ],
+      "title": "in_seed"
      },
      {
       "id": 217,
@@ -1789,10 +1802,11 @@
        "secondTabWidth": 65
       },
       "widgets_values": [
-       "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, grainy texture, poor lighting, flickering, motion blur, distorted proportions, unnatural skin tones, deformed facial features, asymmetrical face, missing facial features, extra limbs, disfigured hands, wrong hand count, artifacts around text, unreadable text on shirt or hat, incorrect lettering on cap (“PNTR”), incorrect t-shirt slogan (“JUST DO IT”), missing microphone, misplaced microphone, inconsistent perspective, camera shake, incorrect depth of field, background too sharp, background clutter, distracting reflections, harsh shadows, inconsistent lighting direction, color banding, cartoonish rendering, 3D CGI look, unrealistic materials, uncanny valley effect, incorrect ethnicity, wrong gender, exaggerated expressions, smiling, laughing, exaggerated sadness, wrong gaze direction, eyes looking at camera, mismatched lip sync, silent or muted audio, distorted voice, robotic voice, echo, background noise, off-sync audio, missing sniff sounds, incorrect dialogue, added dialogue, repetitive speech, jittery movement, awkward pauses, incorrect timing, unnatural transitions, inconsistent framing, tilted camera, missing door or shelves, missing shallow depth of field, flat lighting, inconsistent tone, cinematic oversaturation, stylized filters, or AI artifacts."
+       "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, plastic skin, waxy, airbrushed, distorted hands, extra fingers, text, watermark, subtitle, artifacts, jitter, flicker"
       ],
       "color": "#323",
-      "bgcolor": "#535"
+      "bgcolor": "#535",
+      "title": "in_negative_prompt"
      },
      {
       "id": 222,
@@ -1856,7 +1870,8 @@
        ""
       ],
       "color": "#232",
-      "bgcolor": "#353"
+      "bgcolor": "#353",
+      "title": "in_prompt"
      },
      {
       "id": 248,
@@ -2265,7 +2280,7 @@
        640,
        360,
        "center",
-       "nearest-exact"
+       "lanczos"
       ]
      },
      {
@@ -2343,7 +2358,7 @@
        640,
        360,
        "center",
-       "nearest-exact"
+       "lanczos"
       ]
      },
      {

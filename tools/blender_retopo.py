@@ -3,7 +3,8 @@ Run with Blender, headless:
 
     blender --background --factory-startup --python tools/blender_retopo.py -- source.glb out.glb \
         --quads 12000 [--remesher autoremesher|quadriflow] [--autoremesher <path to autoremesher(.exe)>] \
-        [--texture 4096] [--image-format WEBP|JPEG|AUTO] [--length 40] [--name ship] [--sharp-edge 60] [--adaptivity 1.0]
+        [--texture 4096] [--image-format AUTO|WEBP|JPEG] [--samples 16] [--extrusion 0.005] \
+        [--length 40] [--name ship] [--sharp-edge 60] [--adaptivity 1.0]
 
 What it does:
 - remeshes the surface to about --quads quads, with AutoRemesher (https://github.com/huxingyi/autoremesher,
@@ -68,6 +69,29 @@ def welded_copy(obj):
     return copy
 
 
+def configure_cycles_device(scene):
+    """Prefer OPTIX/CUDA/HIP/METAL GPU baking when available; fall back cleanly to CPU."""
+    scene.render.engine = "CYCLES"
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        for backend in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+            try:
+                prefs.compute_device_type = backend
+                prefs.get_devices()
+            except Exception:
+                continue
+            gpu_devices = [d for d in prefs.devices if d.type != "CPU"]
+            if gpu_devices:
+                for d in prefs.devices:
+                    d.use = d.type != "CPU"
+                scene.cycles.device = "GPU"
+                return backend
+    except Exception:
+        pass
+    scene.cycles.device = "CPU"
+    return "CPU"
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     src, dst = args[0], args[1]
@@ -75,7 +99,9 @@ def main():
     remesher = arg(args, "--remesher", "autoremesher")
     exe = arg(args, "--autoremesher", os.environ.get("AUTOREMESHER", "autoremesher"))
     size = int(arg(args, "--texture", 0))  # 0: as large as the source textures, 2048 without any
-    image_format = arg(args, "--image-format", "WEBP")
+    image_format = arg(args, "--image-format", "AUTO")
+    bake_samples = max(1, int(arg(args, "--samples", 16)))
+    extrusion_ratio = float(arg(args, "--extrusion", 0.005))
     length = float(arg(args, "--length", 0) or 0)
     name = arg(args, "--name", os.path.splitext(os.path.basename(dst))[0])
     took, clock = {}, time.time()
@@ -157,21 +183,22 @@ def main():
     only(low)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.003)
+    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.004)
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.ops.object.shade_smooth()
     lap("unwrap")
 
     # ---- bake from the source
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 1
+    bake_device = configure_cycles_device(scene)
+    scene.cycles.samples = bake_samples
     scene.render.bake.use_selected_to_active = True
-    scene.render.bake.margin = 8
-    reach = max(bounds_size(dense)) * 0.02
+    scene.render.bake.margin = 16
+    if hasattr(scene.render.bake, "margin_type"):
+        scene.render.bake.margin_type = "EXTEND"
+    reach = max(bounds_size(dense)) * extrusion_ratio
     scene.render.bake.cage_extrusion = reach
-    scene.render.bake.max_ray_distance = reach * 2
+    scene.render.bake.max_ray_distance = reach * 2.5
 
     # what the source shows is baked through an emission shader, one channel at a time
     surfaces = []  # (material, its output node, the socket that feeds the output's surface)
@@ -226,8 +253,8 @@ def main():
     shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
     low.data.materials.append(material)
 
-    def target(label, data=True):
-        image = bpy.data.images.new(name + "_" + label, size, size, alpha=False)
+    def target(label, data=True, float_buffer=False):
+        image = bpy.data.images.new(name + "_" + label, size, size, alpha=False, float_buffer=float_buffer)
         if data:
             image.colorspace_settings.name = "Non-Color"
         node = nodes.new("ShaderNodeTexImage")
@@ -272,7 +299,7 @@ def main():
             orm_node.image.pixels.foreach_set(packed.ravel())
         show_surface()
     lap("bake colour")
-    normal_node = target("normal")
+    normal_node = target("normal", data=True, float_buffer=True)
     bake("NORMAL", normal_node)
     baked.append("normal")
     lap("bake normal")
@@ -309,10 +336,13 @@ def main():
         low.data.update()
     only(low)
     bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", use_selection=True, export_apply=True,
-                              export_image_format=image_format, export_image_quality=90, export_yup=True, export_tangents=False)
+                              export_image_format=image_format, export_image_quality=90,
+                              export_yup=True, export_tangents=True)
     lap("export")
     print("RETOPO " + json.dumps({"name": name, "remesher": remesher, "target_quads": quads, "baked_from": source_kind,
                                   "baked": baked, "before": before, "after": counts(low), "texture": size,
+                                  "bake_device": bake_device, "bake_samples": bake_samples,
+                                  "extrusion_ratio": extrusion_ratio, "image_format": image_format, "tangents": True,
                                   "size": [round(c, 3) for c in bounds_size(low)], "mb": round(os.path.getsize(dst) / 1e6, 1),
                                   "seconds": took, "report": report}))
 

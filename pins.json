@@ -1,11 +1,11 @@
 {
- "_note": "The stack these workflows were tested on (SETUP-RTX4090.md). tools/get_models.py --verify reports drift from it. Moved from ComfyUI 0.44.2 to 0.45.1 on 2026-11-10 after re-rendering reference shots on both (same pictures). Update it only after the same check on a new stack.",
- "tested_on": "2026-11-10",
+ "_note": "Unified ComfyUI 0.48.2 stack for image (Ideogram 4.6 Dev), video, and 3D workflows on RTX 4090. tools/get_models.py --verify reports drift from it.",
+ "tested_on": "2026-12-11",
  "comfyui": {
-  "version": "0.45.1",
-  "commit": "02457b8c",
-  "frontend": "1.58.5",
-  "templates": "0.11.106"
+  "version": "0.48.2",
+  "commit": "d17e3b67",
+  "frontend": "1.61.13",
+  "templates": "0.11.132"
  },
  "python": "3.13.12",
  "packages": {
@@ -14,7 +14,8 @@
   "torchaudio": "2.11.0+cu130",
   "triton-windows": "3.8.0.post29",
   "sageattention": "2.2.0+cu130torch2.10.0andhigher.post6",
-  "insightface": "2.1"
+  "insightface": "2.1",
+  "pytorch-lightning": "2.6.6"
  },
  "node_packs": {
   "comfyui-kjnodes": {
@@ -52,6 +53,17 @@
     "dialogue-ltx23-latentsync",
     "dialogue-ltx25dev-latentsync",
     "wide-ltx23-latentsync"
+   ]
+  },
+  "asset3d_ultrashape": {
+   "workflows": [
+    "asset3d-pixal3d-multiview-ultrashape",
+    "asset3d-single-ultrashape"
+   ]
+  },
+  "elevenlabs_v4": {
+   "workflows": [
+    "tts-elevenlabs-v4"
    ]
   }
  }

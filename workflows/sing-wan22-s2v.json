@@ -1,8 +1,8 @@
 {
  "id": "ea7ba43e-ab56-40d4-a298-423f5bfe4462",
  "revision": 0,
- "last_node_id": 9002,
- "last_link_id": 502,
+ "last_node_id": 9005,
+ "last_link_id": 506,
  "nodes": [
   {
    "id": 147,
@@ -66,7 +66,7 @@
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 499
+     "link": 505
     },
     {
      "name": "vae",
@@ -79,7 +79,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      500
+      506
      ]
     }
    ],
@@ -273,7 +273,8 @@
      "type": "LATENT",
      "slot_index": 0,
      "links": [
-      499
+      499,
+      503
      ]
     }
    ],
@@ -591,10 +592,21 @@
    },
    "widgets_values": [
     "video/sing-wan22-s2v",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/sing-wan22-s2v",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 177,
@@ -837,7 +849,7 @@
     4.9
    ],
    "widgets_values_named": {
-    "value": 9
+    "value": 4.9
    }
   },
   {
@@ -909,7 +921,7 @@
     "ceil((a * 16 - 1) / 4) * 4 + 1"
    ],
    "widgets_values_named": {
-    "expression": "a/2"
+    "expression": "ceil((a * 16 - 1) / 4) * 4 + 1"
    },
    "title": "num_frames (4n+1 at 16 fps)"
   },
@@ -933,6 +945,140 @@
     "# sing-wan22-s2v\nWan 2.2 S2V 14B: one start frame + a vocal track -> a singing performance. Full 20 steps, cfg 6, one chunk.\nAudio-driven like the LTX dialogue workflows, but **no end frame** (S2V can't pin one).\n\n**Inputs:** `in_start_image`, `in_audio` (the **vocal stem** slice for the shot, not the full mix; wav2vec2 hears\nthe drums otherwise), `in_prompt` (delivery and camera, not appearance), `in_seconds` = audio length. Frames = 4n+1 at 16 fps.\n\n**Length:** one chunk is trained at 77 frames (4.8 s). Shots up to ~5.5 s work in one chunk; for longer lines use the\nofficial template `video_wan2_2_14B_s2v`, which chains extend chunks.\n\n`in_size`: S2V is a 480p/720p-class model. 1024x576 is the 16:9 default here; 1280x720 is heavier.\nWan renders 16 fps; interpolate for the 24 fps edit."
    ],
    "title": "sing-wan22-s2v: how to use"
+  },
+  {
+   "id": 9003,
+   "type": "LatentCut",
+   "pos": [
+    2050,
+    1640
+   ],
+   "size": [
+    210,
+    106
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 503
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      504
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LatentCut"
+   },
+   "title": "First-frame fix: duplicate t=0",
+   "widgets_values": [
+    "t",
+    0,
+    1
+   ],
+   "widgets_values_named": {
+    "dim": "t",
+    "index": 0,
+    "amount": 1
+   }
+  },
+  {
+   "id": 9004,
+   "type": "LatentConcat",
+   "pos": [
+    2290,
+    1640
+   ],
+   "size": [
+    210,
+    78
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples1",
+     "type": "LATENT",
+     "link": 504
+    },
+    {
+     "name": "samples2",
+     "type": "LATENT",
+     "link": 499
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      505
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LatentConcat"
+   },
+   "title": "First-frame fix: prepend t=0",
+   "widgets_values": [
+    "t"
+   ],
+   "widgets_values_named": {
+    "dim": "t"
+   }
+  },
+  {
+   "id": 9005,
+   "type": "ImageFromBatch",
+   "pos": [
+    2710,
+    1770
+   ],
+   "size": [
+    220,
+    82
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 506
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      500
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageFromBatch"
+   },
+   "title": "First-frame fix: drop 3 overbaked frames",
+   "widgets_values": [
+    3,
+    4096
+   ],
+   "widgets_values_named": {
+    "batch_index": 3,
+    "length": 4096
+   }
   }
  ],
  "links": [
@@ -1092,13 +1238,13 @@
    499,
    152,
    0,
-   148,
-   0,
+   9004,
+   1,
    "LATENT"
   ],
   [
    500,
-   148,
+   9005,
    0,
    167,
    0,
@@ -1119,6 +1265,38 @@
    153,
    7,
    "INT"
+  ],
+  [
+   503,
+   152,
+   0,
+   9003,
+   0,
+   "LATENT"
+  ],
+  [
+   504,
+   9003,
+   0,
+   9004,
+   0,
+   "LATENT"
+  ],
+  [
+   505,
+   9004,
+   0,
+   148,
+   0,
+   "LATENT"
+  ],
+  [
+   506,
+   148,
+   0,
+   9005,
+   0,
+   "IMAGE"
   ]
  ],
  "groups": [

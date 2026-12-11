@@ -1,14 +1,17 @@
 """The fix pass every generated asset gets before a person sees it. Run with Blender, headless:
 
     blender --background --factory-startup --python tools/blender_finish.py -- in.glb out.glb \
-        --length 40 [--name ship6] [--pivot centre|base] [--texture-format WEBP|JPEG|AUTO] [--quality 90]
+        --length 40 [--name ship6] [--pivot centre|base] [--texture-format AUTO|WEBP|JPEG] [--quality 90]
 
 What it does, and why:
 - joins the mesh into one named object with its transforms applied;
-- drops disconnected pieces far smaller than the asset (generation leaves specks);
+- drops disconnected pieces far smaller than the asset (generation leaves specks) and dissolves zero-area
+  degenerate sliver faces without moving silhouette vertices;
 - scales the asset so its longest side is --length metres (generators work in a unit cube; glTF is metres),
   and puts the pivot at the centre of its footprint, at mid height or on the ground (--pivot);
-- exports with compressed textures: a 4096 PNG set is tens of megabytes, WebP is a few.
+- exports MikkTSpace tangents (export_tangents=True) so normal maps shade identically across engines, and
+  defaults to AUTO texture encoding so normal maps and packed ORM maps stay lossless PNG (lossy WebP's
+  YUV 4:2:0 subsampling corrupts tangent-space normals and bleeds across ORM channels).
 
 It does not move vertices otherwise, re-unwrap or repaint: geometry and texture come from the pipeline.
 Prints one JSON line (FINISH {...}) with before and after numbers.
@@ -72,13 +75,26 @@ def drop_specks(obj, fraction=0.002):
     return len(counts), removed_pieces
 
 
+def clean_degenerate(obj):
+    """Dissolve zero-area sliver faces and degenerate edges without changing silhouette vertices."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    before = len(bm.faces)
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=list(bm.edges))
+    removed = max(0, before - len(bm.faces))
+    if removed:
+        bm.to_mesh(obj.data)
+    bm.free()
+    return removed
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     src, dst = args[0], args[1]
     length = float(arg(args, "--length", 0) or 0)
     name = arg(args, "--name", os.path.splitext(os.path.basename(dst))[0])
     pivot = arg(args, "--pivot", "centre")
-    texture_format = arg(args, "--texture-format", "WEBP")
+    texture_format = arg(args, "--texture-format", "AUTO")
     quality = int(arg(args, "--quality", 90))
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -106,6 +122,7 @@ def main():
               "size": [round(c, 4) for c in (bounds(obj)[1] - bounds(obj)[0])], "mb": round(os.path.getsize(src) / 1e6, 1)}
 
     pieces, removed = drop_specks(obj)
+    degenerate_removed = clean_degenerate(obj)
 
     lo, hi = bounds(obj)
     size = hi - lo
@@ -123,12 +140,15 @@ def main():
 
     bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", use_selection=False, export_apply=True,
                               export_image_format=texture_format, export_image_quality=quality,
-                              export_yup=True, export_tangents=False, export_materials="EXPORT")
+                              export_yup=True, export_tangents=True, export_materials="EXPORT")
     lo, hi = bounds(obj)
     after = {"triangles": sum(len(p.vertices) - 2 for p in obj.data.polygons), "vertices": len(obj.data.vertices),
              "size": [round(c, 3) for c in (hi - lo)], "mb": round(os.path.getsize(dst) / 1e6, 1)}
     print("FINISH " + json.dumps({"name": name, "scale_factor": round(factor, 4), "pivot": pivot,
-                                  "pieces": pieces, "specks_removed": removed, "before": before, "after": after}))
+                                  "pieces": pieces, "specks_removed": removed,
+                                  "degenerate_removed": degenerate_removed,
+                                  "texture_format": texture_format, "tangents": True,
+                                  "before": before, "after": after}))
 
 
 if __name__ == "__main__":

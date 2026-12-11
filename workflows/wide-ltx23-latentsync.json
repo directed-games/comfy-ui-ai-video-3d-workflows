@@ -114,11 +114,21 @@
    },
    "widgets_values": [
     "video/wide-ltx23-latentsync_stageA",
-    "auto",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video_stage_a"
+   "title": "out_video_stage_a",
+   "widgets_values_named": {
+    "filename_prefix": "video/wide-ltx23-latentsync_stageA",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 276,
@@ -2629,7 +2639,7 @@
      "name": "resized",
      "type": "IMAGE,MASK",
      "links": [
-      75
+      65
      ]
     }
    ],
@@ -2726,7 +2736,7 @@
    },
    "widgets_values": [
     "gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors",
-    1,
+    0,
     1
    ]
   },
@@ -2980,55 +2990,6 @@
    ]
   },
   {
-   "id": 350,
-   "type": "ResizeImageMaskNode",
-   "pos": [
-    1350,
-    4570
-   ],
-   "size": [
-    300,
-    142
-   ],
-   "flags": {},
-   "mode": 0,
-   "inputs": [
-    {
-     "localized_name": "input",
-     "name": "input",
-     "type": "IMAGE,MASK",
-     "link": 75
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "resized",
-     "name": "resized",
-     "type": "IMAGE,MASK",
-     "links": [
-      65
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ResizeImageMaskNode",
-    "cnr_id": "comfy-core",
-    "ver": "0.7.0",
-    "enableTabs": false,
-    "tabWidth": 65,
-    "tabXOffset": 10,
-    "hasSecondTab": false,
-    "secondTabText": "Send Back",
-    "secondTabOffset": 80,
-    "secondTabWidth": 65
-   },
-   "widgets_values": [
-    "scale longer dimension",
-    1536,
-    "lanczos"
-   ]
-  },
-  {
    "id": 401,
    "type": "LoadImage",
    "pos": [
@@ -3119,7 +3080,7 @@
      "name": "resized",
      "type": "IMAGE,MASK",
      "links": [
-      79
+      80
      ]
     }
    ],
@@ -3140,55 +3101,6 @@
     1920,
     1088,
     "center",
-    "lanczos"
-   ]
-  },
-  {
-   "id": 403,
-   "type": "ResizeImageMaskNode",
-   "pos": [
-    -150,
-    1100
-   ],
-   "size": [
-    300,
-    142
-   ],
-   "flags": {},
-   "mode": 0,
-   "inputs": [
-    {
-     "localized_name": "input",
-     "name": "input",
-     "type": "IMAGE,MASK",
-     "link": 79
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "resized",
-     "name": "resized",
-     "type": "IMAGE,MASK",
-     "links": [
-      80
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ResizeImageMaskNode",
-    "cnr_id": "comfy-core",
-    "ver": "0.7.0",
-    "enableTabs": false,
-    "tabWidth": 65,
-    "tabXOffset": 10,
-    "hasSecondTab": false,
-    "secondTabText": "Send Back",
-    "secondTabOffset": 80,
-    "secondTabWidth": 65
-   },
-   "widgets_values": [
-    "scale longer dimension",
-    1536,
     "lanczos"
    ]
   },
@@ -4317,7 +4229,7 @@
   {
    "id": 521,
    "type": "LatentSyncEnhanced",
-   "title": "LatentSync 1.6",
+   "title": "in_latentsync",
    "pos": [
     7040,
     700
@@ -4370,7 +4282,7 @@
     2,
     "fixed",
     1.5,
-    20,
+    30,
     80,
     24
    ]
@@ -4481,11 +4393,21 @@
    },
    "widgets_values": [
     "video/wide-ltx23-latentsync",
-    "auto",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/wide-ltx23-latentsync",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 530,
@@ -5026,7 +4948,7 @@
   ],
   [
    65,
-   350,
+   297,
    0,
    334,
    0,
@@ -5105,14 +5027,6 @@
    "BOOLEAN"
   ],
   [
-   75,
-   297,
-   0,
-   350,
-   0,
-   "IMAGE,MASK"
-  ],
-  [
    76,
    401,
    0,
@@ -5137,16 +5051,8 @@
    "INT"
   ],
   [
-   79,
-   402,
-   0,
-   403,
-   0,
-   "IMAGE,MASK"
-  ],
-  [
    80,
-   403,
+   402,
    0,
    404,
    0,

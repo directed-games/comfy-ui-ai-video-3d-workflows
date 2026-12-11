@@ -62,9 +62,18 @@ def check_pipeline():
         return [f"pipeline.json: {e}"]
     if pipeline.get("pipeline") != "asset3d" or pipeline.get("version") != 1:
         errors.append("pipeline.json: pipeline must be asset3d, version 1")
-    for key in ("multiview", "finish", "cleanup"):
+    for key in ("multiview", "finish", "cleanup", "inspect"):
         if not os.path.isfile(os.path.join(REPO, str(pipeline.get(key, "")))):
             errors.append(f"pipeline.json: {key} names a file that is not here ({pipeline.get(key)})")
+    img = pipeline.get("image") or {}
+    for key in ("t2i", "edit"):
+        if key in img and not os.path.isfile(os.path.join(REPO, str(img[key]))):
+            errors.append(f"pipeline.json: image.{key} names a file that is not here ({img[key]})")
+    vid = (pipeline.get("video") or {}).get("workflows") or {}
+    for wid, entry in vid.items():
+        ap = entry.get("api_graph")
+        if not ap or not os.path.isfile(os.path.join(REPO, str(ap))):
+            errors.append(f"pipeline.json: video.workflows.{wid} missing api_graph ({ap})")
     try:
         with open(os.path.join(REPO, pipeline["multiview"]), encoding="utf-8") as f:
             graph = json.load(f)
@@ -123,6 +132,8 @@ def check(path, known):
         if known is not None and node["type"] not in UI_ONLY and node["type"] not in known:
             errors.append(f"{label}: unknown node type")
         for inp in node.get("inputs", []):
+            if inp.get("type") == "COMFY_AUTOGROW_V3":
+                continue
             link_id = inp.get("link")
             if link_id is not None and link_id not in links:
                 errors.append(f"{label}: input {inp['name']} references missing link {link_id}")

@@ -49,6 +49,12 @@ def main():
     p.add_argument("--faces", type=int, default=60000, help="triangles of the delivered mesh")
     p.add_argument("--pivot", choices=["centre", "base"], default="centre")
     p.add_argument("--quads", type=int, default=0, help="clean up into about this many quads with new UVs and re-baked maps (0: keep the generated triangles)")
+    p.add_argument("--sharp-edge", type=float, default=None, help="AutoRemesher sharp edge threshold in degrees (e.g. 55 for hard-surface)")
+    p.add_argument("--adaptivity", type=float, default=None, help="AutoRemesher curvature adaptivity (e.g. 0.8)")
+    p.add_argument("--extrusion", type=float, default=0.005, help="Cycles cage extrusion as a fraction of the longest side")
+    p.add_argument("--bake-samples", type=int, default=16, help="Cycles anti-aliasing samples for texture baking")
+    p.add_argument("--texture-format", choices=["AUTO", "WEBP", "JPEG"], default="AUTO",
+                   help="GLB texture format (AUTO keeps normal/ORM lossless PNG)")
     p.add_argument("--autoremesher", default=os.environ.get("AUTOREMESHER", "autoremesher"), help="the AutoRemesher program, for --quads")
     p.add_argument("--no-ultrashape", action="store_true")
     p.add_argument("--url", default="http://127.0.0.1:8188")
@@ -126,10 +132,15 @@ def main():
     final = os.path.join(args.out, args.name + ".glb")
     if args.quads:
         clean = os.path.join(args.out, args.name + ".clean.glb")
-        run = subprocess.run([args.blender, "--background", "--factory-startup", "--python",
-                              os.path.join(HERE, "blender_retopo.py"), "--", raw, clean, "--quads", str(args.quads),
-                              "--autoremesher", args.autoremesher, "--image-format", "AUTO", "--name", args.name],
-                             capture_output=True, text=True)
+        retopo_cmd = [args.blender, "--background", "--factory-startup", "--python",
+                      os.path.join(HERE, "blender_retopo.py"), "--", raw, clean, "--quads", str(args.quads),
+                      "--autoremesher", args.autoremesher, "--image-format", "AUTO",
+                      "--samples", str(args.bake_samples), "--extrusion", str(args.extrusion), "--name", args.name]
+        if args.sharp_edge is not None:
+            retopo_cmd += ["--sharp-edge", str(args.sharp_edge)]
+        if args.adaptivity is not None:
+            retopo_cmd += ["--adaptivity", str(args.adaptivity)]
+        run = subprocess.run(retopo_cmd, capture_output=True, text=True)
         report = next((line for line in run.stdout.splitlines() if line.startswith("RETOPO ")), None)
         if run.returncode != 0 or not report or not os.path.isfile(clean):
             sys.exit("Blender clean-up failed:\n" + (run.stdout + run.stderr)[-3000:])
@@ -137,7 +148,8 @@ def main():
         raw = clean
     run = subprocess.run([args.blender, "--background", "--factory-startup", "--python",
                           os.path.join(HERE, "blender_finish.py"), "--", raw, final, "--length", str(args.length),
-                          "--name", args.name, "--pivot", args.pivot], capture_output=True, text=True)
+                          "--name", args.name, "--pivot", args.pivot, "--texture-format", args.texture_format],
+                         capture_output=True, text=True)
     report = next((line for line in run.stdout.splitlines() if line.startswith("FINISH ")), None)
     if run.returncode != 0 or not report or not os.path.isfile(final):
         sys.exit("Blender fix pass failed:\n" + (run.stdout + run.stderr)[-3000:])

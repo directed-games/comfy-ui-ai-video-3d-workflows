@@ -696,7 +696,8 @@
    "widgets_values_named": {
     "noise_seed": 42,
     "control_after_generate": "fixed"
-   }
+   },
+   "title": "in_seed"
   },
   {
    "id": 3940,
@@ -1046,7 +1047,7 @@
     2,
     2,
     6,
-    false,
+    true,
     "auto",
     "auto"
    ],
@@ -1054,7 +1055,7 @@
     "horizontal_tiles": 2,
     "vertical_tiles": 2,
     "overlap": 6,
-    "last_frame_fix": false,
+    "last_frame_fix": true,
     "working_device": "auto",
     "working_dtype": "auto"
    }
@@ -1723,17 +1724,22 @@
     "ver": "0.14.1"
    },
    "widgets_values": [
-    "video/relight-ltx23relit",
-    "auto",
-    "auto",
+    "video/relight-ltx23",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "video/relight-ltx23relit",
-    "format": "auto",
-    "format.codec": "auto",
+    "filename_prefix": "video/relight-ltx23",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
-   }
+   },
+   "title": "out_video"
   },
   {
    "id": 9903,
@@ -1818,19 +1824,22 @@
     "ver": "0.14.1"
    },
    "widgets_values": [
-    "video/relight-ltx23input_with_ball",
+    "video/relight-ltx23_lightball",
     "mp4",
     "h264",
-    "auto",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "video/relight-ltx23input_with_ball",
+    "filename_prefix": "video/relight-ltx23_lightball",
     "format": "mp4",
     "format.codec": "h264",
-    "format.codec.encoding": "auto",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
-   }
+   },
+   "title": "out_video_lightball"
   },
   {
    "id": 5069,
@@ -2011,13 +2020,14 @@
     "ver": "0.10.0"
    },
    "widgets_values": [
-    "01_ocean_input_control.mp4",
+    "input.mp4",
     "image"
    ],
    "widgets_values_named": {
-    "file": "01_ocean_input_control.mp4",
+    "file": "input.mp4",
     "upload": "image"
-   }
+   },
+   "title": "in_reference_video"
   },
   {
    "id": 9925,
@@ -2297,19 +2307,22 @@
     "ver": "0.14.1"
    },
    "widgets_values": [
-    "video/relight-ltx23sbs",
+    "video/relight-ltx23_compare",
     "mp4",
     "h264",
-    "auto",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "video/relight-ltx23sbs",
+    "filename_prefix": "video/relight-ltx23_compare",
     "format": "mp4",
     "format.codec": "h264",
-    "format.codec.encoding": "auto",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
-   }
+   },
+   "title": "out_video_compare"
   },
   {
    "id": 9901,
@@ -2687,7 +2700,7 @@
      ]
     }
    ],
-   "title": "CLIP Text Encode (Positive Prompt)",
+   "title": "in_prompt",
    "properties": {
     "Node name for S&R": "CLIPTextEncode",
     "cnr_id": "comfy-core",
@@ -2744,7 +2757,7 @@
      ]
     }
    ],
-   "title": "CLIP Text Encode (Negative Prompt)",
+   "title": "in_negative_prompt",
    "properties": {
     "Node name for S&R": "CLIPTextEncode",
     "cnr_id": "comfy-core",
@@ -2822,7 +2835,7 @@
      ]
     }
    ],
-   "title": "Sphere Light Render (set direction here)",
+   "title": "in_relight",
    "properties": {
     "Node name for S&R": "SphereLightManualNode",
     "aux_id": "eric-venti-seeds/Sphere-Light-Render-ComfyUI",

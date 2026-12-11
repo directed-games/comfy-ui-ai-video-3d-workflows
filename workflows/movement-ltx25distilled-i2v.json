@@ -33,7 +33,7 @@
      "links": null
     }
    ],
-   "title": "Load First Frame",
+   "title": "in_start_image",
    "properties": {
     "cnr_id": "comfy-core",
     "ver": "0.8.2",
@@ -52,7 +52,7 @@
     }
    },
    "widgets_values": [
-    "neon_cyborg_portrait.png",
+    "start.png",
     "image"
    ]
   },
@@ -104,10 +104,22 @@
     }
    },
    "widgets_values": [
-    "video/movement-ltx25distilled-i2vltx25-i2v",
-    "auto",
+    "video/movement-ltx25distilled-i2v",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
-   ]
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "video/movement-ltx25distilled-i2v",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   },
+   "title": "out_video"
   },
   {
    "id": 398,
@@ -914,7 +926,8 @@
        ""
       ],
       "color": "#232",
-      "bgcolor": "#353"
+      "bgcolor": "#353",
+      "title": "in_prompt"
      },
      {
       "id": 376,
@@ -1536,7 +1549,8 @@
        "pc game, console game, video game, cartoon, childish, ugly"
       ],
       "color": "#323",
-      "bgcolor": "#535"
+      "bgcolor": "#535",
+      "title": "in_negative_prompt"
      },
      {
       "id": 387,
@@ -1751,7 +1765,8 @@
       "widgets_values": [
        900359092894726,
        "randomize"
-      ]
+      ],
+      "title": "in_seed"
      },
      {
       "id": 397,
@@ -3412,7 +3427,7 @@
        }
       },
       "widgets_values": [
-       512,
+       768,
        64,
        64,
        16

@@ -101,10 +101,21 @@
    },
    "widgets_values": [
     "video/dialogue-ltx25dev-latentsync_stageA",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video_stage_a"
+   "title": "out_video_stage_a",
+   "widgets_values_named": {
+    "filename_prefix": "video/dialogue-ltx25dev-latentsync_stageA",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 254,
@@ -339,7 +350,7 @@
     "secondTabWidth": 65
    },
    "widgets_values": [
-    512,
+    768,
     64,
     64,
     16
@@ -1679,7 +1690,7 @@
     640,
     360,
     "center",
-    "nearest-exact"
+    "lanczos"
    ]
   },
   {
@@ -1756,7 +1767,7 @@
     640,
     360,
     "center",
-    "nearest-exact"
+    "lanczos"
    ]
   },
   {
@@ -3493,7 +3504,7 @@
   {
    "id": 521,
    "type": "LatentSyncEnhanced",
-   "title": "LatentSync 1.6",
+   "title": "in_latentsync",
    "pos": [
     5250,
     900
@@ -3546,7 +3557,7 @@
     1,
     "fixed",
     1.5,
-    20,
+    30,
     80,
     24
    ]
@@ -3666,10 +3677,21 @@
    },
    "widgets_values": [
     "video/dialogue-ltx25dev-latentsync",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/dialogue-ltx25dev-latentsync",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 530,

@@ -168,7 +168,7 @@ def human(n):
 def download(url, dest, token=None):
     part = dest.with_name(dest.name + ".part")
     have = part.stat().st_size if part.exists() else 0
-    req = urllib.request.Request(url, headers={"User-Agent": "comfy-ui-video-workflows/get_models"})
+    req = urllib.request.Request(url, headers={"User-Agent": "comfy-ui-ai-video-3d-workflows/get_models"})
     if have:
         req.add_header("Range", f"bytes={have}-")
     if token and "huggingface.co" in url:
@@ -206,6 +206,7 @@ def main():
     ap.add_argument("workflows", nargs="*", help="workflow names (file names without .json)")
     ap.add_argument("--models-dir", required=True, help="ComfyUI's models folder")
     ap.add_argument("--all", action="store_true", help="every model for every workflow")
+    ap.add_argument("--group", choices=["image", "video", "3d"], help="every model in one group (image, video, or 3d)")
     ap.add_argument("--list", action="store_true", help="show workflows with their download size and exit")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--verify", action="store_true", help="check the install against models.json and pins.json")
@@ -218,6 +219,9 @@ def main():
     models = json.loads(MANIFEST.read_text(encoding="utf-8"))["models"]
     root = Path(a.models_dir)
     every = sorted({w for m in models.values() for w in m["workflows"]})
+    if a.group:
+        group_wfs = sorted({w for m in models.values() if m.get("group") == a.group for w in m["workflows"]})
+        a.workflows = sorted(set(a.workflows) | set(group_wfs))
 
     if a.verify:
         unknown = set(a.workflows) - set(every)

@@ -1,0 +1,1107 @@
+{
+ "547": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "reference.png"
+  },
+  "_meta": {
+   "title": "in_start_image"
+  }
+ },
+ "548": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "audio.wav"
+  },
+  "_meta": {
+   "title": "in_audio"
+  }
+ },
+ "9003": {
+  "class_type": "TrimAudioDuration",
+  "inputs": {
+   "start_index": 85.6,
+   "duration": 15.0,
+   "audio": [
+    "548",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_audio_section (start s, length s)"
+  }
+ },
+ "696:484": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_dancer_14b_global_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "696:475": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_dancer_14b_local_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "696:477": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "CLIPLoader"
+  }
+ },
+ "696:479": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "clip_vision_h.safetensors"
+  },
+  "_meta": {
+   "title": "CLIPVisionLoader"
+  }
+ },
+ "696:491": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 149
+  },
+  "_meta": {
+   "title": "Length"
+  }
+ },
+ "696:478": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "Wan2_1_VAE_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "696:398": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 480
+  },
+  "_meta": {
+   "title": "Width"
+  }
+ },
+ "696:400": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 832
+  },
+  "_meta": {
+   "title": "Height"
+  }
+ },
+ "696:494": {
+  "class_type": "TrimAudioDuration",
+  "inputs": {
+   "start_index": 0,
+   "duration": 15.0,
+   "audio": [
+    "9003",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "TrimAudioDuration"
+  }
+ },
+ "696:635": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 1
+  },
+  "_meta": {
+   "title": "CFG"
+  }
+ },
+ "696:636": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 5
+  },
+  "_meta": {
+   "title": "CFG"
+  }
+ },
+ "696:637": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 6
+  },
+  "_meta": {
+   "title": "Steps"
+  }
+ },
+ "696:639": {
+  "class_type": "PrimitiveBoolean",
+  "inputs": {
+   "value": true
+  },
+  "_meta": {
+   "title": "in_use_lightx2v_global"
+  }
+ },
+ "696:641": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 25
+  },
+  "_meta": {
+   "title": "Steps"
+  }
+ },
+ "696:654": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 1
+  },
+  "_meta": {
+   "title": "RandomNoise"
+  }
+ },
+ "696:656": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "KSamplerSelect"
+  }
+ },
+ "696:659": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "KSamplerSelect"
+  }
+ },
+ "696:694": {
+  "class_type": "CustomCombo",
+  "inputs": {
+   "choice": "medium 中等"
+  },
+  "_meta": {
+   "title": "Custom Combo (Motion Amplitude)"
+  }
+ },
+ "696:695": {
+  "class_type": "CustomCombo",
+  "inputs": {
+   "choice": "Latin Dance 拉丁舞"
+  },
+  "_meta": {
+   "title": "Custom Combo (Dance Style)"
+  }
+ },
+ "696:700": {
+  "class_type": "CustomCombo",
+  "inputs": {
+   "choice": "15"
+  },
+  "_meta": {
+   "title": "Custom Combo (Duration)"
+  }
+ },
+ "696:488": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+   "strength_model": 3,
+   "model": [
+    "696:484",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "696:476": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+   "strength_model": 1.03,
+   "model": [
+    "696:475",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "696:561": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "max(16, floor(a / 16) * 16)",
+   "values.a": [
+    "696:398",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "696:562": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "max(16, floor(a / 16) * 16)",
+   "values.a": [
+    "696:400",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "696:629": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走\n",
+   "clip": [
+    "696:477",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIP Text Encode (Negative Prompt)"
+  }
+ },
+ "696:633": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "696:639",
+    0
+   ],
+   "on_false": [
+    "696:636",
+    0
+   ],
+   "on_true": [
+    "696:635",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Switch(CFG)"
+  }
+ },
+ "696:634": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "696:639",
+    0
+   ],
+   "on_false": [
+    "696:641",
+    0
+   ],
+   "on_true": [
+    "696:637",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Switch(Steps)"
+  }
+ },
+ "696:651": {
+  "class_type": "WanDancerEncodeAudio",
+  "inputs": {
+   "video_frames": 149,
+   "audio_inject_scale": 1,
+   "audio": [
+    "696:494",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "WanDancerEncodeAudio"
+  }
+ },
+ "696:666": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": [
+    "696:491",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Length"
+  }
+ },
+ "696:688:9": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": [
+    "696:695",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "PrimitiveInt"
+  }
+ },
+ "696:688:7": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "696:688:9",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "PreviewAny"
+  }
+ },
+ "696:688:10": {
+  "class_type": "StringReplace",
+  "inputs": {
+   "string": "(?:[^\\n]*\\n){index}([^\\n]+)",
+   "find": "index",
+   "replace": [
+    "696:688:7",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "StringReplace"
+  }
+ },
+ "696:688:8": {
+  "class_type": "RegexExtract",
+  "inputs": {
+   "string": "古典舞\n韩舞\n街舞\n拉丁舞\n踢踏舞",
+   "regex_pattern": [
+    "696:688:10",
+    0
+   ],
+   "mode": "First Group",
+   "case_insensitive": false,
+   "multiline": false,
+   "dotall": false,
+   "group_index": 1
+  },
+  "_meta": {
+   "title": "RegexExtract"
+  }
+ },
+ "696:690:15": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": [
+    "696:694",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "PrimitiveInt"
+  }
+ },
+ "696:690:13": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "696:690:15",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "PreviewAny"
+  }
+ },
+ "696:690:16": {
+  "class_type": "StringReplace",
+  "inputs": {
+   "string": "(?:[^\\n]*\\n){index}([^\\n]+)",
+   "find": "index",
+   "replace": [
+    "696:690:13",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "StringReplace"
+  }
+ },
+ "696:690:14": {
+  "class_type": "RegexExtract",
+  "inputs": {
+   "string": "低\n中等\n高\n最大",
+   "regex_pattern": [
+    "696:690:16",
+    0
+   ],
+   "mode": "First Group",
+   "case_insensitive": false,
+   "multiline": false,
+   "dotall": false,
+   "group_index": 1
+  },
+  "_meta": {
+   "title": "RegexExtract"
+  }
+ },
+ "696:701": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a + 1",
+   "values.a": [
+    "696:700",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "696:640": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "resize_type": "scale dimensions",
+   "resize_type.width": [
+    "696:561",
+    1
+   ],
+   "resize_type.height": [
+    "696:562",
+    1
+   ],
+   "resize_type.crop": "center",
+   "scale_method": "lanczos",
+   "input": [
+    "547",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ResizeImageMaskNode"
+  }
+ },
+ "696:644": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "696:639",
+    0
+   ],
+   "on_false": [
+    "696:484",
+    0
+   ],
+   "on_true": [
+    "696:488",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Switch(Model)"
+  }
+ },
+ "696:662": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "scheduler": "simple",
+   "steps": 6,
+   "denoise": 1,
+   "model": [
+    "696:476",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicScheduler"
+  }
+ },
+ "696:685": {
+  "class_type": "StringReplace",
+  "inputs": {
+   "string": "一个人正在跳舞，舞蹈种类是<dance style>",
+   "find": "<dance style>",
+   "replace": [
+    "696:688:8",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Text Replace (Global prompt)"
+  }
+ },
+ "696:686": {
+  "class_type": "StringReplace",
+  "inputs": {
+   "string": ",图像清晰程度高,人物动作幅度<amplitude>",
+   "find": "<amplitude>",
+   "replace": [
+    "696:690:14",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Text Replace (Local prompt)"
+  }
+ },
+ "696:631": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": [
+    "696:685",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Gobal Gen Prompt"
+  }
+ },
+ "696:638": {
+  "class_type": "CLIPVisionEncode",
+  "inputs": {
+   "crop": "none",
+   "clip_vision": [
+    "696:479",
+    0
+   ],
+   "image": [
+    "696:640",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPVisionEncode"
+  }
+ },
+ "696:643": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "shift": 5,
+   "model": [
+    "696:644",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingSD3"
+  }
+ },
+ "696:691": {
+  "class_type": "StringConcatenate",
+  "inputs": {
+   "string_a": [
+    "696:685",
+    0
+   ],
+   "string_b": [
+    "696:686",
+    0
+   ],
+   "delimiter": ""
+  },
+  "_meta": {
+   "title": "StringConcatenate"
+  }
+ },
+ "696:632": {
+  "class_type": "StringConcatenate",
+  "inputs": {
+   "string_a": [
+    "696:631",
+    0
+   ],
+   "string_b": [
+    "696:651",
+    1
+   ],
+   "delimiter": " "
+  },
+  "_meta": {
+   "title": "StringConcatenate"
+  }
+ },
+ "696:645": {
+  "class_type": "SkipLayerGuidanceDiTSimple",
+  "inputs": {
+   "double_layers": "9",
+   "single_layers": "",
+   "start_percent": 0,
+   "end_percent": 1,
+   "model": [
+    "696:643",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SkipLayerGuidanceDiTSimple"
+  }
+ },
+ "696:663": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "696:691",
+    0
+   ],
+   "clip": [
+    "696:477",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPTextEncode"
+  }
+ },
+ "696:630": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "696:632",
+    0
+   ],
+   "clip": [
+    "696:477",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPTextEncode"
+  }
+ },
+ "696:653": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "scheduler": "simple",
+   "steps": [
+    "696:634",
+    0
+   ],
+   "denoise": 1,
+   "model": [
+    "696:645",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicScheduler"
+  }
+ },
+ "696:661": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "696:663",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ConditioningZeroOut"
+  }
+ },
+ "696:647": {
+  "class_type": "WanDancerVideo",
+  "inputs": {
+   "width": [
+    "696:561",
+    1
+   ],
+   "height": [
+    "696:562",
+    1
+   ],
+   "length": [
+    "696:491",
+    0
+   ],
+   "positive": [
+    "696:630",
+    0
+   ],
+   "negative": [
+    "696:629",
+    0
+   ],
+   "vae": [
+    "696:478",
+    0
+   ],
+   "clip_vision_output": [
+    "696:638",
+    0
+   ],
+   "clip_vision_output_ref": [
+    "696:638",
+    0
+   ],
+   "start_image": [
+    "696:640",
+    0
+   ],
+   "audio_encoder_output": [
+    "696:651",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "WanDancerVideo"
+  }
+ },
+ "696:657": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "cfg": [
+    "696:633",
+    0
+   ],
+   "model": [
+    "696:645",
+    0
+   ],
+   "positive": [
+    "696:647",
+    0
+   ],
+   "negative": [
+    "696:647",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "CFGGuider"
+  }
+ },
+ "696:655": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "696:654",
+    0
+   ],
+   "guider": [
+    "696:657",
+    0
+   ],
+   "sampler": [
+    "696:656",
+    0
+   ],
+   "sigmas": [
+    "696:653",
+    0
+   ],
+   "latent_image": [
+    "696:647",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "696:652": {
+  "class_type": "LatentCutToBatch",
+  "inputs": {
+   "dim": "t",
+   "slice_size": 1,
+   "samples": [
+    "696:655",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LatentCutToBatch"
+  }
+ },
+ "696:646": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "696:652",
+    0
+   ],
+   "vae": [
+    "696:478",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "696:642": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": 8,
+   "bit_depth": 8,
+   "images": [
+    "696:646",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CreateVideo"
+  }
+ },
+ "696:670": {
+  "class_type": "WanDancerPadKeyframesList",
+  "inputs": {
+   "segment_length": [
+    "696:491",
+    0
+   ],
+   "num_segments": [
+    "696:701",
+    1
+   ],
+   "images": [
+    "696:646",
+    0
+   ],
+   "audio": [
+    "696:494",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "WanDancerPadKeyframesList"
+  }
+ },
+ "696:665": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 0,
+   "length": 1,
+   "image": [
+    "696:670",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ImageFromBatch"
+  }
+ },
+ "696:669": {
+  "class_type": "WanDancerEncodeAudio",
+  "inputs": {
+   "video_frames": [
+    "696:491",
+    0
+   ],
+   "audio_inject_scale": 1,
+   "audio": [
+    "696:670",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "WanDancerEncodeAudio"
+  }
+ },
+ "696:664": {
+  "class_type": "CLIPVisionEncode",
+  "inputs": {
+   "crop": "none",
+   "clip_vision": [
+    "696:479",
+    0
+   ],
+   "image": [
+    "696:665",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPVisionEncode"
+  }
+ },
+ "696:668": {
+  "class_type": "WanDancerVideo",
+  "inputs": {
+   "width": [
+    "696:561",
+    1
+   ],
+   "height": [
+    "696:562",
+    1
+   ],
+   "length": [
+    "696:666",
+    0
+   ],
+   "positive": [
+    "696:663",
+    0
+   ],
+   "negative": [
+    "696:661",
+    0
+   ],
+   "vae": [
+    "696:478",
+    0
+   ],
+   "clip_vision_output": [
+    "696:664",
+    0
+   ],
+   "clip_vision_output_ref": [
+    "696:638",
+    0
+   ],
+   "start_image": [
+    "696:670",
+    0
+   ],
+   "mask": [
+    "696:670",
+    1
+   ],
+   "audio_encoder_output": [
+    "696:669",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "WanDancerVideo"
+  }
+ },
+ "696:667": {
+  "class_type": "SamplerCustom",
+  "inputs": {
+   "add_noise": true,
+   "noise_seed": 1,
+   "cfg": 1,
+   "model": [
+    "696:476",
+    0
+   ],
+   "positive": [
+    "696:668",
+    0
+   ],
+   "negative": [
+    "696:668",
+    1
+   ],
+   "sampler": [
+    "696:659",
+    0
+   ],
+   "sigmas": [
+    "696:662",
+    0
+   ],
+   "latent_image": [
+    "696:668",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustom"
+  }
+ },
+ "696:658": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "696:667",
+    0
+   ],
+   "vae": [
+    "696:478",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "696:671": {
+  "class_type": "RebatchImages",
+  "inputs": {
+   "batch_size": 4096,
+   "images": [
+    "696:658",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "RebatchImages"
+  }
+ },
+ "696:158": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": 30,
+   "bit_depth": 8,
+   "images": [
+    "696:671",
+    0
+   ],
+   "audio": [
+    "696:494",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CreateVideo"
+  }
+ },
+ "698": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/dance-wandancer_global",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "re-encode",
+   "format.codec.encoding.crf": 15,
+   "codec": "auto",
+   "video": [
+    "696:642",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "out_video_global_preview"
+  }
+ },
+ "699": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/dance-wandancer",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "re-encode",
+   "format.codec.encoding.crf": 15,
+   "codec": "auto",
+   "video": [
+    "696:158",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "out_video"
+  }
+ }
+}

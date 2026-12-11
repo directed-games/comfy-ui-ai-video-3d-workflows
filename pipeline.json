@@ -2,8 +2,328 @@
   "pipeline": "asset3d",
   "version": 1,
   "multiview": "workflows/api/asset3d-pixal3d-multiview-ultrashape.json",
+  "single": "workflows/api/asset3d-single-ultrashape.json",
   "finish": "tools/blender_finish.py",
   "cleanup": "tools/blender_retopo.py",
   "inspect": "tools/blender_inspect.py",
-  "setup": "https://github.com/directed-games/comfy-ui-model-workflows/blob/main/SETUP.md"
+  "qa": "tools/qa_asset.py",
+  "setup": "https://github.com/directed-games/comfy-ui-ai-video-3d-workflows/blob/main/SETUP.md",
+  "image": {
+    "default": "ideogram46",
+    "t2i": "workflows/api/image-ideogram46-t2i.json",
+    "edit": "workflows/api/image-ideogram46-edit.json",
+    "max_refs": 5,
+    "supports_magic_prompt": true,
+    "supports_snapback": true,
+    "setup": "https://github.com/directed-games/comfy-ui-ai-video-3d-workflows/blob/main/SETUP-RTX4090.md"
+  },
+  "video": {
+    "version": 1,
+    "setup": "https://github.com/directed-games/comfy-ui-ai-video-3d-workflows/blob/main/SETUP-RTX4090.md",
+    "workflows": {
+      "dialogue-ltx25distilled": {
+        "label": "Dialogue — LTX-2.5 distilled",
+        "category": "dialogue",
+        "lanes": ["A"],
+        "kind": "video",
+        "api_graph": "workflows/api/dialogue-ltx25distilled.json",
+        "inputs": ["start_frame", "end_frame?", "audio", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 20, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx25",
+        "est_minutes": 2,
+        "params": {
+          "cfg": {"title": "in_cfg", "input": "cfg", "type": "float", "default": 1.0, "min": 1.0, "max": 8.0},
+          "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
+          "tail": {"title": "in_tail_seconds", "input": "value", "type": "float", "default": 0.75, "min": 0.0, "max": 3.0},
+          "voice_advance": {"title": "in_voice_advance_seconds", "input": "value", "type": "float", "default": 0.04, "min": 0.0, "max": 0.2},
+          "negative_prompt": {"title": "in_negative_prompt", "input": "text", "type": "str", "default": ""}
+        }
+      },
+      "dialogue-ltx23": {
+        "label": "Dialogue — LTX-2.3 (soft/low-res frames)",
+        "category": "dialogue",
+        "lanes": ["A"],
+        "kind": "video",
+        "api_graph": "workflows/api/dialogue-ltx23.json",
+        "inputs": ["start_frame", "end_frame?", "audio", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 10, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx23",
+        "est_minutes": 1.5,
+        "params": {
+          "cfg": {"title": "in_cfg", "input": "cfg", "type": "float", "default": 1.0, "min": 1.0, "max": 8.0},
+          "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
+          "tail": {"title": "in_tail_seconds", "input": "value", "type": "float", "default": 0.75, "min": 0.0, "max": 3.0},
+          "voice_advance": {"title": "in_voice_advance_seconds", "input": "value", "type": "float", "default": 0.04, "min": 0.0, "max": 0.2},
+          "negative_prompt": {"title": "in_negative_prompt", "input": "text", "type": "str", "default": ""}
+        }
+      },
+      "dialogue-ltx23-latentsync": {
+        "label": "Dialogue — LTX-2.3 + LatentSync 1.6",
+        "category": "dialogue",
+        "lanes": ["A"],
+        "kind": "video",
+        "api_graph": "workflows/api/dialogue-ltx23-latentsync.json",
+        "inputs": ["start_frame", "end_frame?", "audio", "prompt"],
+        "outputs": {"primary": "out_video", "stage_a": "out_video_stage_a"},
+        "limits": {"max_seconds": 10, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx23",
+        "est_minutes": 4,
+        "params": {
+          "lips_expression": {"title": "in_latentsync", "input": "lips_expression", "type": "float", "default": 1.5, "min": 0.8, "max": 2.5},
+          "latentsync_steps": {"title": "in_latentsync", "input": "inference_steps", "type": "int", "default": 30, "min": 10, "max": 50},
+          "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
+          "tail": {"title": "in_tail_seconds", "input": "value", "type": "float", "default": 0.75, "min": 0.0, "max": 3.0}
+        }
+      },
+      "dialogue-ltx25dev-latentsync": {
+        "label": "Dialogue — LTX-2.5 dev (30 steps) + LatentSync",
+        "category": "dialogue",
+        "lanes": ["A"],
+        "kind": "video",
+        "api_graph": "workflows/api/dialogue-ltx25dev-latentsync.json",
+        "inputs": ["start_frame", "end_frame?", "audio", "prompt"],
+        "outputs": {"primary": "out_video", "stage_a": "out_video_stage_a"},
+        "limits": {"max_seconds": 20, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx25",
+        "est_minutes": 11,
+        "params": {
+          "steps": {"title": "in_steps", "input": "value", "type": "int", "default": 30, "min": 12, "max": 50},
+          "lips_expression": {"title": "in_latentsync", "input": "lips_expression", "type": "float", "default": 1.5, "min": 0.8, "max": 2.5},
+          "latentsync_steps": {"title": "in_latentsync", "input": "inference_steps", "type": "int", "default": 30, "min": 10, "max": 50},
+          "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
+          "tail": {"title": "in_tail_seconds", "input": "value", "type": "float", "default": 0.75, "min": 0.0, "max": 3.0}
+        }
+      },
+      "wide-ltx25distilled": {
+        "label": "Wide dialogue — LTX-2.5 distilled",
+        "category": "dialogue",
+        "lanes": ["A", "B"],
+        "kind": "video",
+        "api_graph": "workflows/api/wide-ltx25distilled.json",
+        "inputs": ["start_frame", "end_frame?", "audio", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 20, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx25",
+        "est_minutes": 2,
+        "params": {
+          "lead_in": {"title": "in_lead_in_seconds", "input": "value", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0},
+          "tail": {"title": "in_tail_seconds", "input": "value", "type": "float", "default": 0.75, "min": 0.0, "max": 3.0}
+        }
+      },
+      "wide-ltx23-latentsync": {
+        "label": "Wide dialogue — LTX-2.3 + LatentSync (experimental)",
+        "category": "dialogue",
+        "lanes": ["A", "B"],
+        "kind": "video",
+        "api_graph": "workflows/api/wide-ltx23-latentsync.json",
+        "inputs": ["start_frame", "end_frame?", "audio", "prompt"],
+        "outputs": {"primary": "out_video", "stage_a": "out_video_stage_a"},
+        "limits": {"max_seconds": 10, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx23",
+        "est_minutes": 4,
+        "params": {
+          "lips_expression": {"title": "in_latentsync", "input": "lips_expression", "type": "float", "default": 1.5, "min": 0.8, "max": 2.5},
+          "latentsync_steps": {"title": "in_latentsync", "input": "inference_steps", "type": "int", "default": 30, "min": 10, "max": 50}
+        }
+      },
+      "sing-wan22-s2v": {
+        "label": "Singing — Wan 2.2 S2V (with first-frame fix)",
+        "category": "music",
+        "lanes": ["D"],
+        "kind": "video",
+        "api_graph": "workflows/api/sing-wan22-s2v.json",
+        "inputs": ["start_frame", "audio", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 5, "default_fps": 16, "size_multiple": 16},
+        "vram_family": "wan",
+        "est_minutes": 2,
+        "params": {
+          "steps": {"title": "in_steps", "input": "value", "type": "int", "default": 20, "min": 8, "max": 40},
+          "cfg": {"title": "in_cfg", "input": "value", "type": "float", "default": 6.0, "min": 1.0, "max": 10.0}
+        }
+      },
+      "dance-wandancer": {
+        "label": "Dance — Wan-Dancer 14B (music-driven)",
+        "category": "music",
+        "lanes": ["D"],
+        "kind": "video",
+        "api_graph": "workflows/api/dance-wandancer.json",
+        "inputs": ["start_frame", "audio"],
+        "outputs": {"primary": "out_video", "global_preview": "out_video_global_preview"},
+        "limits": {"max_seconds": 30, "default_fps": 30, "size_multiple": 16},
+        "vram_family": "wan",
+        "est_minutes": 8,
+        "params": {
+          "use_lightx2v_global": {"title": "in_use_lightx2v_global", "input": "value", "type": "bool", "default": true}
+        }
+      },
+      "movement-ltx25distilled-flf": {
+        "label": "Movement — LTX-2.5 distilled FLF",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/movement-ltx25distilled-flf.json",
+        "inputs": ["start_frame", "end_frame?", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 20, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx25",
+        "est_minutes": 1,
+        "params": {
+          "negative_prompt": {"title": "in_negative_prompt", "input": "text", "type": "str", "default": ""}
+        }
+      },
+      "movement-ltx25distilled-i2v": {
+        "label": "Movement — LTX-2.5 distilled I2V (x2 upscaler)",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/movement-ltx25distilled-i2v.json",
+        "inputs": ["start_frame", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 20, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx25",
+        "est_minutes": 1,
+        "params": {
+          "negative_prompt": {"title": "in_negative_prompt", "input": "text", "type": "str", "default": ""}
+        }
+      },
+      "movement-pikah3": {
+        "label": "Movement — MiniMax H3 FLF + Pika Flex (FP16 VAE)",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/movement-pikah3.json",
+        "inputs": ["start_frame", "end_frame?", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 10, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "h3",
+        "est_minutes": 1.5,
+        "params": {}
+      },
+      "ref2va-minimax-h3": {
+        "label": "Multi-Ref — MiniMax H3 Ref2VA (FP16 VAE, max ref)",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/ref2va-minimax-h3.json",
+        "inputs": ["start_frame", "end_frame?", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 10, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "h3",
+        "est_minutes": 2,
+        "params": {}
+      },
+      "multiframe-minimax-h3": {
+        "label": "Multi-Keyframe — MiniMax H3 (20-step max fidelity / 4-step turbo)",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/multiframe-minimax-h3.json",
+        "inputs": ["start_frame", "end_frame?", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 10, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "h3",
+        "est_minutes": 4,
+        "params": {
+          "use_turbo_lora": {"title": "in_use_turbo_lora", "input": "value", "type": "bool", "default": false}
+        }
+      },
+      "broll-wan22-flf": {
+        "label": "B-roll — Wan 2.2 14B FLF (20 steps)",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/broll-wan22-flf.json",
+        "inputs": ["start_frame", "end_frame?", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 5, "default_fps": 16, "size_multiple": 16},
+        "vram_family": "wan",
+        "est_minutes": 12.5,
+        "params": {
+          "negative_prompt": {"title": "in_negative_prompt", "input": "text", "type": "str", "default": ""}
+        }
+      },
+      "i2v-hunyuan15": {
+        "label": "I2V — HunyuanVideo 1.5 720p (20 steps)",
+        "category": "motion",
+        "lanes": ["B", "C"],
+        "kind": "video",
+        "api_graph": "workflows/api/i2v-hunyuan15.json",
+        "inputs": ["start_frame", "prompt"],
+        "outputs": {"primary": "out_video"},
+        "limits": {"max_seconds": 5, "default_fps": 24, "size_multiple": 16},
+        "vram_family": "hunyuan",
+        "est_minutes": 14,
+        "params": {
+          "steps": {"title": "in_steps", "input": "value", "type": "int", "default": 20, "min": 10, "max": 40},
+          "cfg": {"title": "in_cfg", "input": "value", "type": "float", "default": 6.0, "min": 1.0, "max": 10.0}
+        }
+      },
+      "motion-wananimate2": {
+        "label": "Motion Transfer — Wan-Animate-2 (auto-loop)",
+        "category": "motion",
+        "lanes": ["C", "D"],
+        "kind": "video",
+        "api_graph": "workflows/api/motion-wananimate2.json",
+        "inputs": ["start_frame", "reference_video", "prompt"],
+        "outputs": {"primary": "out_video", "compare": "out_video_compare"},
+        "limits": {"max_seconds": 20, "default_fps": 30, "size_multiple": 16},
+        "vram_family": "wan",
+        "est_minutes": 6,
+        "params": {}
+      },
+      "motion-wananimate2-distilled": {
+        "label": "Motion Transfer — Wan-Animate-2 distilled",
+        "category": "motion",
+        "lanes": ["C", "D"],
+        "kind": "video",
+        "api_graph": "workflows/api/motion-wananimate2-distilled.json",
+        "inputs": ["start_frame", "reference_video", "prompt"],
+        "outputs": {"primary": "out_video", "compare": "out_video_compare"},
+        "limits": {"max_seconds": 10, "default_fps": 30, "size_multiple": 16},
+        "vram_family": "wan",
+        "est_minutes": 3,
+        "params": {
+          "pose_prompt": {"title": "in_pose_prompt", "input": "value", "type": "str", "default": ""}
+        }
+      },
+      "relight-ltx23": {
+        "label": "Relight — LTX-2.3 IC-LoRA",
+        "category": "look",
+        "lanes": ["E"],
+        "kind": "video",
+        "api_graph": "workflows/api/relight-ltx23.json",
+        "inputs": ["reference_video", "prompt"],
+        "outputs": {"primary": "out_video", "compare": "out_video_compare"},
+        "limits": {"max_seconds": 5, "default_fps": 24, "size_multiple": 32},
+        "vram_family": "ltx23",
+        "est_minutes": 2.5,
+        "params": {
+          "rotation": {"title": "in_relight", "input": "rotation", "type": "float", "default": 150.0, "min": 0.0, "max": 360.0},
+          "elevation": {"title": "in_relight", "input": "elevation", "type": "float", "default": 15.0, "min": -90.0, "max": 90.0},
+          "intensity": {"title": "in_relight", "input": "intensity", "type": "float", "default": 2.0, "min": 0.0, "max": 5.0}
+        }
+      },
+      "tts-elevenlabs-v4": {
+        "label": "Voice TTS — ElevenLabs v4 (lossless PCM wav)",
+        "category": "audio",
+        "lanes": ["A"],
+        "kind": "audio",
+        "api_graph": "workflows/api/tts-elevenlabs-v4.json",
+        "env": "ELEVENLABS_API_KEY",
+        "inputs": ["dialogue", "voice_id"],
+        "outputs": {"primary": "out_audio"},
+        "limits": {},
+        "vram_family": "cpu",
+        "est_minutes": 0.1,
+        "params": {
+          "stability": {"title": "in_tts", "input": "stability", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0},
+          "similarity_boost": {"title": "in_tts", "input": "similarity_boost", "type": "float", "default": 0.75, "min": 0.0, "max": 1.0},
+          "speed": {"title": "in_tts", "input": "speed", "type": "float", "default": 1.0, "min": 0.7, "max": 1.2}
+        }
+      }
+    }
+  }
 }

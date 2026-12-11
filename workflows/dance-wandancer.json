@@ -338,10 +338,21 @@
    },
    "widgets_values": [
     "video/dance-wandancer_global",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video_global_preview"
+   "title": "out_video_global_preview",
+   "widgets_values_named": {
+    "filename_prefix": "video/dance-wandancer_global",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 699,
@@ -385,10 +396,21 @@
    },
    "widgets_values": [
     "video/dance-wandancer",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/dance-wandancer",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 9003,
@@ -2942,7 +2964,7 @@
         ]
        }
       ],
-      "title": "Enable lightx2v lora",
+      "title": "in_use_lightx2v_global",
       "properties": {
        "Node name for S&R": "PrimitiveBoolean",
        "cnr_id": "comfy-core",

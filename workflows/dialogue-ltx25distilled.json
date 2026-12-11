@@ -101,10 +101,21 @@
    },
    "widgets_values": [
     "video/dialogue-ltx25distilled",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/dialogue-ltx25distilled",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 254,
@@ -338,7 +349,7 @@
     "secondTabWidth": 65
    },
    "widgets_values": [
-    512,
+    768,
     64,
     64,
     16
@@ -1710,7 +1721,7 @@
     640,
     360,
     "center",
-    "nearest-exact"
+    "lanczos"
    ]
   },
   {
@@ -1787,7 +1798,7 @@
     640,
     360,
     "center",
-    "nearest-exact"
+    "lanczos"
    ]
   },
   {
@@ -2437,7 +2448,7 @@
     "ver": "0.30.0"
    },
    "widgets_values": [
-    "Wide shot, 24mm, locked off from the back of the room. A singer on a small club stage with a drum kit, upright bass and piano behind her, warm spotlight from above, blue haze. She addresses the room, relaxed and warm, takes a step to the mic stand and rests her hands on it as she finishes the line."
+    "Medium close-up, 85mm lens, locked off. Warm amber key light from camera left, soft dark background. She delivers the line naturally to camera with subtle blinks and eye movement."
    ]
   },
   {

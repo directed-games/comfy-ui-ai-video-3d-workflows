@@ -1,0 +1,293 @@
+{
+ "81": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "sigclip_vision_patch14_384.safetensors"
+  },
+  "_meta": {
+   "title": "CLIPVisionLoader"
+  }
+ },
+ "11": {
+  "class_type": "DualCLIPLoader",
+  "inputs": {
+   "clip_name1": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "clip_name2": "byt5_small_glyphxl_fp16.safetensors",
+   "type": "hunyuan_video_15",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "DualCLIPLoader"
+  }
+ },
+ "10": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "hunyuanvideo15_vae_fp16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "12": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "hunyuanvideo1.5_720p_i2v_fp16.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "80": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "start.png"
+  },
+  "_meta": {
+   "title": "in_start_image"
+  }
+ },
+ "127": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 1
+  },
+  "_meta": {
+   "title": "in_seed"
+  }
+ },
+ "128": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "KSamplerSelect"
+  }
+ },
+ "9001": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 5.0
+  },
+  "_meta": {
+   "title": "in_seconds"
+  }
+ },
+ "79": {
+  "class_type": "CLIPVisionEncode",
+  "inputs": {
+   "crop": "center",
+   "clip_vision": [
+    "81",
+    0
+   ],
+   "image": [
+    "80",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPVisionEncode"
+  }
+ },
+ "93": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "plastic skin, waxy skin, airbrushed, smooth CGI, 3d render, cartoon, anime, doll face, extra fingers, fused fingers, deformed hands, extra limbs, text, captions, watermark, logo, blurry mouth, deformed teeth",
+   "clip": [
+    "11",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_negative_prompt"
+  }
+ },
+ "44": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "Medium close-up, 50mm lens, near-static camera. She waves to camera with a playful smile, then lowers her hand and tilts her head, wind moving the loose fabric of her clothes and lifting fine sand behind her. Natural daylight, film look.",
+   "clip": [
+    "11",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_prompt"
+  }
+ },
+ "9002": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "ceil((a * 24 - 1) / 4) * 4 + 1",
+   "values.a": [
+    "9001",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "num_frames (4n+1 at 24 fps)"
+  }
+ },
+ "78": {
+  "class_type": "HunyuanVideo15ImageToVideo",
+  "inputs": {
+   "width": 1280,
+   "height": 720,
+   "length": [
+    "9002",
+    1
+   ],
+   "batch_size": 1,
+   "positive": [
+    "44",
+    0
+   ],
+   "negative": [
+    "93",
+    0
+   ],
+   "vae": [
+    "10",
+    0
+   ],
+   "start_image": [
+    "80",
+    0
+   ],
+   "clip_vision_output": [
+    "79",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_size"
+  }
+ },
+ "126": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "scheduler": "simple",
+   "steps": 20,
+   "denoise": 1,
+   "model": [
+    "12",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_steps"
+  }
+ },
+ "130": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "shift": 7,
+   "model": [
+    "12",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingSD3"
+  }
+ },
+ "129": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "cfg": 6,
+   "model": [
+    "130",
+    0
+   ],
+   "positive": [
+    "78",
+    0
+   ],
+   "negative": [
+    "78",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "in_cfg"
+  }
+ },
+ "125": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "127",
+    0
+   ],
+   "guider": [
+    "129",
+    0
+   ],
+   "sampler": [
+    "128",
+    0
+   ],
+   "sigmas": [
+    "126",
+    0
+   ],
+   "latent_image": [
+    "78",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "125",
+    0
+   ],
+   "vae": [
+    "10",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "101": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": 24,
+   "images": [
+    "8",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CreateVideo"
+  }
+ },
+ "102": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/i2v-hunyuan15",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "re-encode",
+   "format.codec.encoding.crf": 15,
+   "codec": "auto",
+   "video": [
+    "101",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "out_video"
+  }
+ }
+}

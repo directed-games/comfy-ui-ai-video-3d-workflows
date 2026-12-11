@@ -37,17 +37,22 @@
     "ver": "0.33.0"
    },
    "widgets_values": [
-    "video/movement-pikah3pikah3",
-    "auto",
-    "auto",
+    "video/movement-pikah3",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "video/Pika_H3_Flex_FL2VA",
-    "format": "auto",
-    "format.codec": "auto",
+    "filename_prefix": "video/movement-pikah3",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
-   }
+   },
+   "title": "out_video"
   },
   {
    "id": 117,
@@ -169,7 +174,7 @@
     915756813683825,
     "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
-    "minimax_h3_video_vae_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "pika_h3_flex_fl2va_v1_bf16.safetensors",
     1
@@ -182,7 +187,7 @@
     "noise_seed": 915756813683825,
     "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
-    "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors",
+    "vae_name": "minimax_h3_video_vae_fp16.safetensors",
     "vae_name_1": "minimax_h3_audio_vae_fp32.safetensors",
     "lora_name": "pika_h3_flex_fl2va_v1_bf16.safetensors",
     "strength_model_1": 1
@@ -217,16 +222,16 @@
      "links": []
     }
    ],
-   "title": "Last frame (Picture 2)",
+   "title": "in_end_image",
    "properties": {
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "lastP_spin_jump_hole.png",
+    "end.png",
     "image"
    ],
    "widgets_values_named": {
-    "image": "lastP_spin_jump_hole.png",
+    "image": "end.png",
     "upload": "image"
    }
   },
@@ -260,16 +265,16 @@
      "links": []
     }
    ],
-   "title": "First frame",
+   "title": "in_start_image",
    "properties": {
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "ref_popart_woman.png",
+    "start.png",
     "image"
    ],
    "widgets_values_named": {
-    "image": "ref_popart_woman.png",
+    "image": "start.png",
     "upload": "image"
    }
   },
@@ -630,10 +635,10 @@
        ]
       },
       "widgets_values": [
-       "minimax_h3_video_vae_int8_convrot.safetensors"
+       "minimax_h3_video_vae_fp16.safetensors"
       ],
       "widgets_values_named": {
-       "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+       "vae_name": "minimax_h3_video_vae_fp16.safetensors"
       }
      },
      {
@@ -1093,7 +1098,8 @@
       "widgets_values_named": {
        "noise_seed": 20261220,
        "control_after_generate": "randomize"
-      }
+      },
+      "title": "in_seed"
      },
      {
       "id": 130,
@@ -1266,7 +1272,8 @@
        "width": 864,
        "height": 1536,
        "length": 73
-      }
+      },
+      "title": "in_prompt"
      },
      {
       "id": 132,
@@ -1370,7 +1377,7 @@
         ]
        }
       ],
-      "title": "Float (duration)",
+      "title": "in_seconds",
       "properties": {
        "Node name for S&R": "PrimitiveFloat",
        "cnr_id": "comfy-core",

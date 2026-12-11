@@ -2,7 +2,7 @@
  "id": "aa77013b-18f1-4679-9678-6d455d3536c5",
  "revision": 0,
  "last_node_id": 343,
- "last_link_id": 1336,
+ "last_link_id": 1337,
  "nodes": [
   {
    "id": 91,
@@ -667,7 +667,8 @@
      "type": "INT",
      "links": [
       1185,
-      1186
+      1186,
+      1337
      ]
     }
    ],
@@ -1722,15 +1723,15 @@
     "ver": "0.33.0"
    },
    "widgets_values": [
-    1024,
-    64,
+    2048,
+    128,
     0.71,
     1,
     0.01
    ],
    "widgets_values_named": {
-    "resolution": 1024,
-    "samples": 64,
+    "resolution": 2048,
+    "samples": 128,
     "max_distance": 0.71,
     "strength": 1,
     "bias": 0.01
@@ -1760,6 +1761,14 @@
      "name": "high_poly",
      "type": "MESH",
      "link": 1328
+    },
+    {
+     "name": "resolution",
+     "type": "INT",
+     "widget": {
+      "name": "resolution"
+     },
+     "link": 1337
     }
    ],
    "outputs": [
@@ -2018,13 +2027,13 @@
    "widgets_values": [
     "pec",
     2048,
-    1,
+    8,
     0.0002
    ],
    "widgets_values_named": {
     "segmenter": "pec",
     "resolution": 2048,
-    "padding": 1,
+    "padding": 8,
     "weld_distance": 0.0002
    }
   },
@@ -3440,7 +3449,7 @@
    "properties": {
     "Node name for S&R": "Pixal3DConditioning",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Texture conditioning (Pixal3D)",
    "widgets_values": [
@@ -3495,7 +3504,7 @@
    "properties": {
     "Node name for S&R": "Trellis2Conditioning",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Texture conditioning (TRELLIS.2)"
   },
@@ -3545,7 +3554,7 @@
    "properties": {
     "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Texture positive",
    "widgets_values": [
@@ -3601,7 +3610,7 @@
    "properties": {
     "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Texture negative",
    "widgets_values": [
@@ -3644,7 +3653,7 @@
    "properties": {
     "Node name for S&R": "DecimateMesh",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "UltraShape input (decimate coarse mesh)",
    "widgets_values": [
@@ -3658,48 +3667,6 @@
   },
   {
    "id": 330,
-   "type": "RemoveBackground",
-   "pos": [
-    1590,
-    -610
-   ],
-   "size": [
-    360,
-    80
-   ],
-   "flags": {},
-   "order": 31,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "bg_removal_model",
-     "type": "BACKGROUND_REMOVAL",
-     "link": 1320
-    },
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 1321
-    }
-   ],
-   "outputs": [
-    {
-     "name": "mask",
-     "type": "MASK",
-     "links": [
-      1322
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "RemoveBackground",
-    "cnr_id": "comfy-core",
-    "ver": "0.46.2"
-   },
-   "title": "UltraShape image mask"
-  },
-  {
-   "id": 331,
    "type": "Asset3DUltraShapeRefine",
    "pos": [
     1990,
@@ -3777,7 +3744,7 @@
    }
   },
   {
-   "id": 332,
+   "id": 331,
    "type": "PrimitiveBoolean",
    "pos": [
     2450,
@@ -3804,7 +3771,7 @@
    "properties": {
     "Node name for S&R": "PrimitiveBoolean",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "in_use_ultrashape",
    "widgets_values": [
@@ -3817,7 +3784,7 @@
    "bgcolor": "#533"
   },
   {
-   "id": 333,
+   "id": 332,
    "type": "ComfySwitchNode",
    "pos": [
     2450,
@@ -3865,7 +3832,7 @@
    "properties": {
     "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Switch: UltraShape",
    "widgets_values": [
@@ -3876,7 +3843,7 @@
    }
   },
   {
-   "id": 334,
+   "id": 333,
    "type": "MarkdownNote",
    "pos": [
     2450,
@@ -3893,16 +3860,16 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**in_use_ultrashape** true = refine the geometry with UltraShape 1.0 before decimating and baking.\n\nfalse = stock result. The refine node is then skipped, but ComfyUI still needs the `asset3d_ultrashape` node installed to load this graph.\n\nFirst run: keep octree 384 and low_vram on. See SETUP.md before raising them."
+    "**in_use_ultrashape** true = refine the geometry with UltraShape 1.0 before decimating and baking.\n\nfalse = stock result. The refine node is then skipped, but ComfyUI still needs the `asset3d_ultrashape` node installed to load this graph.\n\nFirst run: keep octree 384 and low_vram on. Raise to octree 512 / 32768 latents for sculpted subjects; set false for crisp hard-surface subjects. See SETUP.md."
    ],
    "widgets_values_named": {
-    "text": "**in_use_ultrashape** true = refine the geometry with UltraShape 1.0 before decimating and baking.\n\nfalse = stock result. The refine node is then skipped, but ComfyUI still needs the `asset3d_ultrashape` node installed to load this graph.\n\nFirst run: keep octree 384 and low_vram on. See SETUP.md before raising them."
+    "text": "**in_use_ultrashape** true = refine the geometry with UltraShape 1.0 before decimating and baking.\n\nfalse = stock result. The refine node is then skipped, but ComfyUI still needs the `asset3d_ultrashape` node installed to load this graph.\n\nFirst run: keep octree 384 and low_vram on. Raise to octree 512 / 32768 latents for sculpted subjects; set false for crisp hard-surface subjects. See SETUP.md."
    },
    "color": "#222",
    "bgcolor": "#000"
   },
   {
-   "id": 335,
+   "id": 334,
    "type": "ComfySwitchNode",
    "pos": [
     2760,
@@ -3947,7 +3914,7 @@
    "properties": {
     "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Switch: bake reference surface",
    "widgets_values": [
@@ -3956,6 +3923,48 @@
    "widgets_values_named": {
     "switch": true
    }
+  },
+  {
+   "id": 335,
+   "type": "RemoveBackground",
+   "pos": [
+    1590,
+    -610
+   ],
+   "size": [
+    360,
+    80
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "bg_removal_model",
+     "type": "BACKGROUND_REMOVAL",
+     "link": 1320
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 1321
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "links": [
+      1322
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RemoveBackground",
+    "cnr_id": "comfy-core",
+    "ver": "0.48.2"
+   },
+   "title": "UltraShape image mask"
   },
   {
    "id": 336,
@@ -3991,7 +4000,7 @@
    "properties": {
     "Node name for S&R": "CreateCameraInfo",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Preview camera",
    "widgets_values": [
@@ -4055,7 +4064,7 @@
    "properties": {
     "Node name for S&R": "CreateCameraOrbit",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Preview orbit",
    "widgets_values": [
@@ -4127,7 +4136,7 @@
    "properties": {
     "Node name for S&R": "RenderMesh",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Preview render (textured)",
    "widgets_values": [
@@ -4168,7 +4177,7 @@
    "properties": {
     "Node name for S&R": "SaveImage",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "out_preview_textured",
    "widgets_values": [
@@ -4234,7 +4243,7 @@
    "properties": {
     "Node name for S&R": "RenderMesh",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "Preview render (clay)",
    "widgets_values": [
@@ -4275,7 +4284,7 @@
    "properties": {
     "Node name for S&R": "SaveImage",
     "cnr_id": "comfy-core",
-    "ver": "0.46.2"
+    "ver": "0.48.2"
    },
    "title": "out_preview_clay",
    "widgets_values": [
@@ -5209,7 +5218,7 @@
    1313,
    92,
    0,
-   335,
+   334,
    0,
    "MESH"
   ],
@@ -5217,21 +5226,21 @@
    1314,
    241,
    0,
-   335,
+   334,
    1,
    "MESH"
   ],
   [
    1315,
-   332,
+   331,
    0,
-   335,
+   334,
    2,
    "BOOLEAN"
   ],
   [
    1316,
-   335,
+   334,
    0,
    147,
    2,
@@ -5249,7 +5258,7 @@
    1318,
    329,
    0,
-   331,
+   330,
    0,
    "MESH"
   ],
@@ -5257,7 +5266,7 @@
    1319,
    302,
    0,
-   331,
+   330,
    1,
    "IMAGE"
   ],
@@ -5265,7 +5274,7 @@
    1320,
    193,
    0,
-   330,
+   335,
    0,
    "BACKGROUND_REMOVAL"
   ],
@@ -5273,15 +5282,15 @@
    1321,
    302,
    0,
-   330,
+   335,
    1,
    "IMAGE"
   ],
   [
    1322,
-   330,
+   335,
    0,
-   331,
+   330,
    2,
    "MASK"
   ],
@@ -5289,29 +5298,29 @@
    1323,
    241,
    0,
-   333,
+   332,
    0,
    "MESH"
   ],
   [
    1324,
-   331,
+   330,
    0,
-   333,
+   332,
    1,
    "MESH"
   ],
   [
    1325,
-   332,
+   331,
    0,
-   333,
+   332,
    2,
    "BOOLEAN"
   ],
   [
    1326,
-   333,
+   332,
    0,
    186,
    0,
@@ -5319,7 +5328,7 @@
   ],
   [
    1327,
-   333,
+   332,
    0,
    233,
    1,
@@ -5327,7 +5336,7 @@
   ],
   [
    1328,
-   333,
+   332,
    0,
    224,
    1,
@@ -5375,7 +5384,7 @@
   ],
   [
    1334,
-   333,
+   332,
    0,
    340,
    0,
@@ -5396,6 +5405,14 @@
    341,
    0,
    "IMAGE"
+  ],
+  [
+   1337,
+   288,
+   0,
+   224,
+   2,
+   "INT"
   ]
  ],
  "groups": [

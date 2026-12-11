@@ -42,7 +42,7 @@
     "image"
    ],
    "widgets_values_named": {
-    "image": "pink_hair_mech_arms_ref.png",
+    "image": "reference.png",
     "upload": "image"
    }
   },
@@ -76,11 +76,11 @@
     "Node name for S&R": "LoadVideo"
    },
    "widgets_values": [
-    "street_dance_drive.mp4",
+    "drive.mp4",
     "image"
    ],
    "widgets_values_named": {
-    "file": "street_dance_drive.mp4",
+    "file": "drive.mp4",
     "upload": "image"
    }
   },
@@ -170,14 +170,18 @@
    "properties": {},
    "widgets_values": [
     "video/motion-wananimate2_compare",
-    "auto",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "video/ComfyUI",
-    "format": "auto",
-    "format.codec": "auto",
+    "filename_prefix": "video/motion-wananimate2_compare",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
    },
    "title": "out_video_compare"
@@ -215,14 +219,18 @@
    "properties": {},
    "widgets_values": [
     "video/motion-wananimate2",
-    "auto",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "video/ComfyUI",
-    "format": "auto",
-    "format.codec": "auto",
+    "filename_prefix": "video/motion-wananimate2",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
    },
    "title": "out_video"
@@ -369,8 +377,8 @@
     false,
     "gpu",
     "int8",
-    482,
-    854,
+    480,
+    848,
     81,
     "wan_animate_2_int8_convrot.safetensors",
     "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
@@ -379,8 +387,8 @@
     "Wan2_1_VAE_bf16.safetensors"
    ],
    "widgets_values_named": {
-    "text_1": "Character Description: Cartoon character lost\nBackground description: The background is an empty white room",
-    "text_2": "A girl doing energetic street dance with rhythmic steps and dynamic arm gestures, background stationary\n",
+    "text_1": "Character appearance description: a woman with pale iridescent skin, sculpted pearl-white shell-shaped hair, pointed ears, gold drop earrings and a layered gold necklace, loose rust-orange jumpsuit, barefoot, full body from head to toe.\nBackground description: open desert with sand dunes, blue sky with thin cirrus clouds, two small pale moons, natural daylight.",
+    "text_2": "A woman dancing.",
     "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
     "pose_strength": 1,
     "pose_start_percent": 0,
@@ -389,8 +397,8 @@
     "switch": false,
     "device": "gpu",
     "dtype": "int8",
-    "resize_type.width": 482,
-    "resize_type.height": 854,
+    "resize_type.width": 480,
+    "resize_type.height": 848,
     "value": 81,
     "unet_name": "wan_animate_2_int8_convrot.safetensors",
     "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
@@ -2260,17 +2268,17 @@
       },
       "widgets_values": [
        "scale dimensions",
-       481,
-       854,
+       480,
+       848,
        "center",
-       "area"
+       "lanczos"
       ],
       "widgets_values_named": {
        "resize_type": "scale dimensions",
-       "resize_type.width": 481,
-       "resize_type.height": 854,
+       "resize_type.width": 480,
+       "resize_type.height": 848,
        "resize_type.crop": "center",
-       "scale_method": "area"
+       "scale_method": "lanczos"
       }
      },
      {
@@ -2486,15 +2494,15 @@
       },
       "widgets_values": [
        "scale dimensions",
-       482,
-       854,
+       480,
+       848,
        "center",
        "area"
       ],
       "widgets_values_named": {
        "resize_type": "scale dimensions",
-       "resize_type.width": 482,
-       "resize_type.height": 854,
+       "resize_type.width": 480,
+       "resize_type.height": 848,
        "resize_type.crop": "center",
        "scale_method": "area"
       }
@@ -4173,8 +4181,8 @@
       ],
       "widgets_values_named": {
        "add_noise": true,
-       "noise_seed": 582699151003550,
-       "control_after_generate": "randomize",
+       "noise_seed": 1,
+       "control_after_generate": "fixed",
        "cfg": 1
       }
      },

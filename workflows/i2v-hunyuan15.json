@@ -1211,10 +1211,21 @@
    },
    "widgets_values": [
     "video/i2v-hunyuan15",
-    "auto",
-    "h264"
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
+    "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/i2v-hunyuan15",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 131,
@@ -1742,10 +1753,21 @@
    },
    "widgets_values": [
     "video/i2v-hunyuan15_1080p",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video_1080p"
+   "title": "out_video_1080p",
+   "widgets_values_named": {
+    "filename_prefix": "video/i2v-hunyuan15_1080p",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 112,
@@ -1843,7 +1865,7 @@
     5.0
    ],
    "widgets_values_named": {
-    "value": 9
+    "value": 5.0
    }
   },
   {
@@ -1915,7 +1937,7 @@
     "ceil((a * 24 - 1) / 4) * 4 + 1"
    ],
    "widgets_values_named": {
-    "expression": "a/2"
+    "expression": "ceil((a * 24 - 1) / 4) * 4 + 1"
    },
    "title": "num_frames (4n+1 at 24 fps)"
   },

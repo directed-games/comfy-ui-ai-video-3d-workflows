@@ -1,0 +1,322 @@
+{
+ "147": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "CLIPLoader"
+  }
+ },
+ "150": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "151": {
+  "class_type": "AudioEncoderLoader",
+  "inputs": {
+   "audio_encoder_name": "wav2vec2_large_english_fp16.safetensors"
+  },
+  "_meta": {
+   "title": "AudioEncoderLoader"
+  }
+ },
+ "177": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 20
+  },
+  "_meta": {
+   "title": "in_steps"
+  }
+ },
+ "178": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 6
+  },
+  "_meta": {
+   "title": "in_cfg"
+  }
+ },
+ "161": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_s2v_14B_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "162": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "audio.wav"
+  },
+  "_meta": {
+   "title": "in_audio"
+  }
+ },
+ "160": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "start.png"
+  },
+  "_meta": {
+   "title": "in_start_image"
+  }
+ },
+ "9001": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 4.9
+  },
+  "_meta": {
+   "title": "in_seconds"
+  }
+ },
+ "149": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+   "clip": [
+    "147",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_negative_prompt"
+  }
+ },
+ "154": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "shift": 8,
+   "model": [
+    "161",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingSD3"
+  }
+ },
+ "159": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "Medium close-up, 50mm lens, near-static camera. She sings the line straight to camera with a playful smile, a small wave of her hand, slight head movements on the beat, wind moving the loose fabric of her clothes. Natural daylight, film look.",
+   "clip": [
+    "147",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_prompt"
+  }
+ },
+ "173": {
+  "class_type": "AudioEncoderEncode",
+  "inputs": {
+   "audio_encoder": [
+    "151",
+    0
+   ],
+   "audio": [
+    "162",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "AudioEncoderEncode"
+  }
+ },
+ "9002": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "ceil((a * 16 - 1) / 4) * 4 + 1",
+   "values.a": [
+    "9001",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "num_frames (4n+1 at 16 fps)"
+  }
+ },
+ "153": {
+  "class_type": "WanSoundImageToVideo",
+  "inputs": {
+   "width": 1024,
+   "height": 576,
+   "length": [
+    "9002",
+    1
+   ],
+   "batch_size": 1,
+   "positive": [
+    "159",
+    0
+   ],
+   "negative": [
+    "149",
+    0
+   ],
+   "vae": [
+    "150",
+    0
+   ],
+   "audio_encoder_output": [
+    "173",
+    0
+   ],
+   "ref_image": [
+    "160",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "in_size"
+  }
+ },
+ "152": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 1,
+   "steps": [
+    "177",
+    0
+   ],
+   "cfg": [
+    "178",
+    0
+   ],
+   "sampler_name": "uni_pc",
+   "scheduler": "simple",
+   "denoise": 1,
+   "model": [
+    "154",
+    0
+   ],
+   "positive": [
+    "153",
+    0
+   ],
+   "negative": [
+    "153",
+    1
+   ],
+   "latent_image": [
+    "153",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "in_seed"
+  }
+ },
+ "9003": {
+  "class_type": "LatentCut",
+  "inputs": {
+   "dim": "t",
+   "index": 0,
+   "amount": 1,
+   "samples": [
+    "152",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "First-frame fix: duplicate t=0"
+  }
+ },
+ "9004": {
+  "class_type": "LatentConcat",
+  "inputs": {
+   "dim": "t",
+   "samples1": [
+    "9003",
+    0
+   ],
+   "samples2": [
+    "152",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "First-frame fix: prepend t=0"
+  }
+ },
+ "148": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9004",
+    0
+   ],
+   "vae": [
+    "150",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "9005": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 3,
+   "length": 4096,
+   "image": [
+    "148",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "First-frame fix: drop 3 overbaked frames"
+  }
+ },
+ "167": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": 16,
+   "images": [
+    "9005",
+    0
+   ],
+   "audio": [
+    "162",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CreateVideo"
+  }
+ },
+ "168": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/sing-wan22-s2v",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "re-encode",
+   "format.codec.encoding.crf": 15,
+   "codec": "auto",
+   "video": [
+    "167",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "out_video"
+  }
+ }
+}

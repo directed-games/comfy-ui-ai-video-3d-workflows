@@ -11,6 +11,7 @@ Exit code: 0 on pass/warn, 2 on fail, 1 on tool error.
 import argparse
 import json
 import os
+import struct
 import subprocess
 import sys
 
@@ -44,7 +45,55 @@ def run_proportions(glb_path, views_dir, axes="xyz"):
     return json.loads(lines[-1]) if len(lines) >= 2 else None
 
 
-def evaluate(stats, props, args):
+def read_glb_texture_audit(glb_path):
+    """Inspect GLB JSON chunk (no external deps) to verify PBR data maps (normal/ORM) are lossless PNG."""
+    try:
+        with open(glb_path, "rb") as f:
+            hdr = f.read(12)
+            if len(hdr) < 12 or hdr[:4] != b"glTF":
+                return {}
+            chunk_len, chunk_type = struct.unpack("<II", f.read(8))
+            if chunk_type != 0x4E4F534A:  # JSON
+                return {}
+            doc = json.loads(f.read(chunk_len).decode("utf-8"))
+    except Exception:
+        return {}
+    images = doc.get("images") or []
+    textures = doc.get("textures") or []
+    materials = doc.get("materials") or []
+    has_tangents = any("TANGENT" in (prim.get("attributes") or {})
+                       for mesh in (doc.get("meshes") or []) for prim in (mesh.get("primitives") or []))
+
+    def mime_of(tex_info):
+        if not isinstance(tex_info, dict) or "index" not in tex_info:
+            return None
+        idx = tex_info["index"]
+        if not (0 <= idx < len(textures)):
+            return None
+        src = textures[idx].get("source")
+        if src is None or not (0 <= src < len(images)):
+            return None
+        return images[src].get("mimeType")
+
+    lossy_data_maps = []
+    for mat in materials:
+        pbr = mat.get("pbrMetallicRoughness") or {}
+        for slot, info in (
+            ("normal", mat.get("normalTexture")),
+            ("metallicRoughness", pbr.get("metallicRoughnessTexture")),
+            ("occlusion", mat.get("occlusionTexture")),
+        ):
+            mime = mime_of(info)
+            if mime and mime != "image/png":
+                lossy_data_maps.append(f"{slot}:{mime}")
+    return {
+        "has_tangents": has_tangents,
+        "image_mimes": [im.get("mimeType") for im in images],
+        "lossy_data_maps": sorted(set(lossy_data_maps)),
+    }
+
+
+def evaluate(stats, props, args, glb_audit=None):
     fails, warns = [], []
     tris = int(stats.get("triangles", 0))
     if tris <= 0:
@@ -61,6 +110,18 @@ def evaluate(stats, props, args):
     if nm > 0:
         (fails if args.strict_manifold else warns).append(f"{nm} non-manifold edge(s)")
 
+    flipped = int(stats.get("flipped_faces") or 0)
+    if flipped > 0:
+        warns.append(f"{flipped} flipped face(s)")
+
+    zero_area = int(stats.get("zero_area_faces") or 0)
+    if zero_area > 0:
+        warns.append(f"{zero_area} zero-area degenerate face(s)")
+
+    floating = stats.get("floating_pieces")
+    if isinstance(floating, int) and floating > 0:
+        (fails if floating > args.max_loose_fail else warns).append(f"{floating} floating piece(s)")
+
     loose = int(stats.get("loose_pieces", 0))
     if loose > args.max_loose_fail:
         fails.append(f"{loose} loose pieces (max {args.max_loose_fail})")
@@ -69,6 +130,12 @@ def evaluate(stats, props, args):
 
     if not args.allow_untextured and not stats.get("images"):
         fails.append("no embedded textures found")
+
+    if glb_audit:
+        if glb_audit.get("lossy_data_maps"):
+            warns.append("lossy data map(s) (normal/ORM should be PNG): " + ", ".join(glb_audit["lossy_data_maps"]))
+        if not args.allow_untextured and not glb_audit.get("has_tangents"):
+            warns.append("mesh has no exported MikkTSpace tangents")
 
     if args.target_length:
         longest = max(stats.get("size_width_x", 0), stats.get("size_length_y", 0), stats.get("size_height_z", 0))
@@ -125,7 +192,8 @@ def main():
 
     stats = run_inspect(args.blender, glb, out_dir, args.size)
     props = run_proportions(glb, args.views, args.axes) if args.views else None
-    verdict, fails, warns = evaluate(stats, props, args)
+    glb_audit = read_glb_texture_audit(glb)
+    verdict, fails, warns = evaluate(stats, props, args, glb_audit=glb_audit)
 
     report = {
         "verdict": verdict,
@@ -138,11 +206,16 @@ def main():
             "faces": stats.get("faces"),
             "file_mb": stats.get("file_mb"),
             "loose_pieces": stats.get("loose_pieces"),
+            "floating_pieces": stats.get("floating_pieces"),
             "open_edges": stats.get("open_edges"),
             "non_manifold_edges": stats.get("non_manifold_edges"),
+            "flipped_faces": stats.get("flipped_faces"),
+            "zero_area_faces": stats.get("zero_area_faces"),
             "size_xyz": [stats.get("size_width_x"), stats.get("size_length_y"), stats.get("size_height_z")],
             "symmetry_median_pct": stats.get("symmetry_error_median_pct"),
             "texture_count": len(stats.get("images") or []),
+            "has_tangents": glb_audit.get("has_tangents"),
+            "lossy_data_maps": glb_audit.get("lossy_data_maps"),
             "proportion_error_pct": props.get("error_pct") if props else None,
         },
     }

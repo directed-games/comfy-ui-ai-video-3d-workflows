@@ -14,7 +14,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-CORE = {"cnr_id": "comfy-core", "ver": "0.46.2"}
+CORE = {"cnr_id": "comfy-core", "ver": "0.48.2"}
 
 ULTRASHAPE_DEFAULTS = {
     "checkpoint": "ultrashape_v1.pt", "steps": 50, "guidance_scale": 5.0, "octree_resolution": 384,
@@ -185,18 +185,16 @@ class Graph:
 # shared edits (node ids are the same in both stock templates)
 # ---------------------------------------------------------------------------------------------------------
 
-def add_ultrashape(g, origin, front_image, bg_model):
+def add_ultrashape(g, origin, front_image, bg_model, front_mask=None):
     """Coarse mesh (after the stock remesh, node 241) -> decimate -> UltraShape -> switch -> the stock
     decimate (186) and the two high-poly bake inputs (233, 224). front_image = (node, output) of the cropped
-    colour front view."""
+    colour front view. When front_mask is given, reuse the already-computed BiRefNet mask instead of running
+    BiRefNet a second time on a black cutout."""
     x, y = origin
     coarse = g.add("DecimateMesh", (x + 30, y + 70), (360, 90),
                    inputs=[("mesh", "MESH")], outputs=[("mesh", "MESH")],
                    widgets={"target_face_count": 500000, "placement_mode": "midpoint"},
                    title="UltraShape input (decimate coarse mesh)")
-    matte = g.add("RemoveBackground", (x + 30, y + 220), (360, 80),
-                  inputs=[("bg_removal_model", "BACKGROUND_REMOVAL"), ("image", "IMAGE")],
-                  outputs=[("mask", "MASK")], title="UltraShape image mask")
     refine = g.add("Asset3DUltraShapeRefine", (x + 430, y + 70), (420, 470),
                    inputs=[("mesh", "MESH"), ("image", "IMAGE"), ("mask", "MASK", "optional")],
                    outputs=[("mesh", "MESH")], widgets=dict(ULTRASHAPE_DEFAULTS),
@@ -210,7 +208,8 @@ def add_ultrashape(g, origin, front_image, bg_model):
            "**in_use_ultrashape** true = refine the geometry with UltraShape 1.0 before decimating and baking.\n\n"
            "false = stock result. The refine node is then skipped, but ComfyUI still needs the "
            "`asset3d_ultrashape` node installed to load this graph.\n\n"
-           "First run: keep octree 384 and low_vram on. See SETUP.md before raising them.")
+           "First run: keep octree 384 and low_vram on. Raise to octree 512 / 32768 latents for sculpted subjects; "
+           "set false for crisp hard-surface subjects. See SETUP.md.")
 
     # The colour bake snaps each texel to a reference surface before reading the voxel colours. The stock
     # reference is the raw decoded mesh, which has inner shells with no colour; where UltraShape moved the
@@ -229,9 +228,15 @@ def add_ultrashape(g, origin, front_image, bg_model):
     g.link(241, "mesh", coarse, "mesh")
     g.link(coarse, "mesh", refine, "mesh")
     g.link(*front_image, refine, "image")
-    g.link(bg_model, 0, matte, "bg_removal_model")
-    g.link(*front_image, matte, "image")
-    g.link(matte, "mask", refine, "mask")
+    if front_mask is not None:
+        g.link(*front_mask, refine, "mask")
+    else:
+        matte = g.add("RemoveBackground", (x + 30, y + 220), (360, 80),
+                      inputs=[("bg_removal_model", "BACKGROUND_REMOVAL"), ("image", "IMAGE")],
+                      outputs=[("mask", "MASK")], title="UltraShape image mask")
+        g.link(bg_model, 0, matte, "bg_removal_model")
+        g.link(*front_image, matte, "image")
+        g.link(matte, "mask", refine, "mask")
     g.link(241, "mesh", switch, "on_false")
     g.link(refine, "mesh", switch, "on_true")
     g.link(use, 0, switch, "switch")
@@ -242,17 +247,16 @@ def add_ultrashape(g, origin, front_image, bg_model):
     return refine
 
 
-def add_view_projection(g, views, fov):
-    """Project the four reference views onto the textured mesh from the rig's own cameras.
+def add_view_projection(g, views, fov, masks=None):
+    """Project the four (or six) reference views onto the textured mesh from the rig's own cameras.
 
     The multi-view model's texture stage shifts colours (measured: warm grey to olive, red to orange). The
     framed views are the ground truth for every surface they see, and the rig cameras are known: orbit yaw
     0 / 90 / 180 / 270 at eye level, distance pad * 0.5 / tan(fov / 2) from the centre of the unit cube.
     Measured: renders from these cameras match the framed views to about 1 % in size and position.
 
-    Two passes. Pass 1 projects onto the generated texture. The generated texture is then colour-matched to
-    that result, so the top and bottom, which no view sees, stop clashing with the sides; pass 2 projects
-    onto the corrected texture. views = {name: (node, output)} of the framed colour views; fov = node id."""
+    When `masks=(masks_4, masks_6)` is provided from Asset3DFrameViews, the real BiRefNet subject masks are
+    projected directly instead of thresholding the red channel (which punched holes in blue/green/dark areas)."""
     apply_generated = 210
     low_poly = g.source_of(apply_generated, "mesh")
     generated_color = g.source_of(apply_generated, "base_color")
@@ -266,10 +270,6 @@ def add_view_projection(g, views, fov):
         g.link(*(views["front"] if batch is None else (batch, 0)), node, "image1")
         g.link(*views[name], node, "image2")
         batch = node
-    to_mask = g.add("ImageToMask", (x + 30, y + 350), (200, 60), inputs=[("image", "IMAGE")],
-                    outputs=[("MASK", "MASK")], widgets={"channel": "red"}, title="Views: subject mask")
-    threshold = g.add("ThresholdMask", (x + 30, y + 450), (200, 60), inputs=[("mask", "MASK")],
-                      outputs=[("MASK", "MASK")], widgets={"value": 0.03})
     shrink = g.add("GrowMask", (x + 30, y + 550), (200, 90), inputs=[("mask", "MASK")],
                    outputs=[("MASK", "MASK")], widgets={"expand": -2, "tapered_corners": True},
                    title="Views: trim the edge")
@@ -291,9 +291,22 @@ def add_view_projection(g, views, fov):
     g.link(batch, 0, pick_views, "on_true")
     g.link(use_poles, 0, pick_views, "switch")
     batch = pick_views
-    g.link(batch, 0, to_mask, "image")
-    g.link(to_mask, 0, threshold, "mask")
-    g.link(threshold, 0, shrink, "mask")
+    if masks is not None:
+        pick_masks = g.add("ComfySwitchNode", (x + 30, y + 370), (200, 110),
+                           inputs=[("on_false", "MASK"), ("on_true", "MASK"), ("switch", "BOOLEAN", "widget")],
+                           outputs=[("output", "MASK")], widgets={"switch": True}, title="Switch: 4 or 6 masks")
+        g.link(*masks[0], pick_masks, "on_false")
+        g.link(*masks[1], pick_masks, "on_true")
+        g.link(use_poles, 0, pick_masks, "switch")
+        g.link(pick_masks, "output", shrink, "mask")
+    else:
+        to_mask = g.add("ImageToMask", (x + 30, y + 350), (200, 60), inputs=[("image", "IMAGE")],
+                        outputs=[("MASK", "MASK")], widgets={"channel": "red"}, title="Views: subject mask")
+        threshold = g.add("ThresholdMask", (x + 30, y + 450), (200, 60), inputs=[("mask", "MASK")],
+                          outputs=[("MASK", "MASK")], widgets={"value": 0.03})
+        g.link(batch, 0, to_mask, "image")
+        g.link(to_mask, 0, threshold, "mask")
+        g.link(threshold, 0, shrink, "mask")
 
     distance = g.add("ComfyMathExpression", (x + 270, y + 70), (300, 110),
                      inputs=[("values.a", "FLOAT,INT,BOOLEAN")],
@@ -335,7 +348,7 @@ def add_view_projection(g, views, fov):
                      inputs=[("mesh", "MESH"), ("images", "IMAGE"), ("camera_info", "LOAD3D_CAMERA", "optional"),
                              ("mask", "MASK", "optional"), ("resolution", "INT", "widget")],
                      outputs=[("base_color", "IMAGE"), ("confidence", "MASK")],
-                     widgets={"resolution": 0, "blend_exponent": 4.0, "fill_unseen": True}, title=title)
+                     widgets={"resolution": 0, "blend_exponent": 5.0, "fill_unseen": True}, title=title)
         g.link(*mesh, node, "mesh")
         g.link(batch, 0, node, "images")
         g.link(orbit, 0, node, "camera_info")
@@ -467,6 +480,12 @@ def common_titles(g, prefix):
     g.title(288, "in_texture_resolution")
     # 1024 is upstream's low-VRAM tier; 1536 is the stock template value and the quality tier.
     g.set_widget(94, "target_resolution", 1024)
+    # Match normal-map resolution to in_texture_resolution (4096), raise AO & UV padding to prevent mip seam bleed.
+    g.widget_to_input(224, "resolution", "INT")
+    g.link(288, 0, 224, "resolution")
+    g.set_widget(233, "resolution", 2048)
+    g.set_widget(233, "samples", 128)
+    g.set_widget(196, "padding", 8)
     save = next(n for n in g.d["nodes"] if n["type"] == "Save3DAdvanced")
     g.title(save["id"], "out_model")
     g.set_widget(save["id"], "filename_prefix", f"3d/{prefix}")
@@ -545,12 +564,13 @@ def build_multiview(template):
     # in each view. One framing node replaces the four crops and keeps the scale shared.
     names = [v[0] for v in views]
     poles = ["top", "bottom"]
-    frame = g.add("Asset3DFrameViews", (-2330, 370), (300, 460),
+    frame = g.add("Asset3DFrameViews", (-2330, 370), (300, 520),
                   inputs=[(f"{n}_image", "IMAGE", "optional") for n in names]
                   + [(f"{n}_mask", "MASK", "optional") for n in names]
                   + [(f"{n}_image", "IMAGE", "optional") for n in poles]
                   + [(f"{n}_mask", "MASK", "optional") for n in poles],
-                  outputs=[(n, "IMAGE") for n in names + poles],
+                  outputs=[(n, "IMAGE") for n in names + poles]
+                  + [("front_mask", "MASK"), ("masks_4", "MASK"), ("masks_6", "MASK")],
                   widgets={"mode": "match_height", "size": 1024, "pad_factor": 1.1},
                   title="in_view_framing", core=False)
     saved = {}
@@ -610,8 +630,9 @@ def build_multiview(template):
     g.link(texture_cond, "negative", 98, "negative")
     g.group("Shape / texture images", (-1650, 1550, 720, 350), "#8A8")
 
-    add_ultrashape(g, origin=(1510, -420), front_image=saved["front"], bg_model=193)
-    add_view_projection(g, saved, fov)
+    add_ultrashape(g, origin=(1510, -420), front_image=saved["front"], bg_model=193,
+                   front_mask=(frame, "front_mask"))
+    add_view_projection(g, saved, fov, masks=((frame, "masks_4"), (frame, "masks_6")))
     common_titles(g, "asset3d-pixal3d-mv")
 
     g.note((-4320, 250), (860, 1000), MULTIVIEW_HOWTO, title="How to use")
@@ -702,9 +723,90 @@ def build_single(template):
     return g.finish()
 
 
+# ---------------------------------------------------------------------------------------------------------
+# workflows 3 & 4: Ideogram 4.6 Dev (text-to-image & multi-reference edit with Snapback toggle)
+# ---------------------------------------------------------------------------------------------------------
+
+IDEOGRAM46_T2I_NOTE = """# image-ideogram46-t2i
+
+Ideogram 4.6 Dev text-to-image (9.3B DiT, Qwen3-VL-8B + Magic Prompt LoRA, Flux2 VAE, 12 steps CFG-free).
+
+- `in_prompt`: describe the picture (or exact typography in quotes).
+- `in_use_magic_prompt`: true expands short prompts into Ideogram 4.6's native JSON caption; set false for
+  exact verbatim text, hex codes, or strict orthographic 3D turnaround prompts.
+- `in_resolution`: pick aspect ratio + megapixels (2 MP default, up to 4 MP on RTX 4090 for hero stills/3D fronts).
+- `in_steps`: 12 default; 16-20 for very dense scenes.
+- `in_seed`: generation seed.
+- `out_image`: saved PNG in `output/image/`.
+
+License: Ideogram 4.6 Non-Commercial (commercial use permitted under $1M USD annual gross revenue; no hosted API resale).
+"""
+
+IDEOGRAM46_EDIT_NOTE = """# image-ideogram46-edit
+
+Ideogram 4.6 Dev image editing & multi-reference generation (with Magic Prompt + Snapback toggles).
+
+- `in_image`: source image (resized to a 32 px grid cleanly via Lanczos before ReferenceMultiLatent).
+- `in_prompt`: describe the change (or the target view for a 3D orthographic turnaround).
+- `in_use_magic_prompt`: true rewrites edits into structured edit instructions; set false for strict camera/ortho prompts.
+- `in_use_snapback`: true restores untouched pixels from `in_image` (ideal for local/pinned edits and iterative tweaks).
+  **Set false for camera rotations, re-posing, or 3D orthographic turnarounds** so original pixels are not ghosted back.
+- Multi-reference: add extra `LoadImage` -> `ResizeImageMaskNode(stretch to multiple, 32, lanczos)` -> wire in the same
+  order into both `Ideogram46MagicPrompt` (`images.image2..`) and `ReferenceMultiLatent` (`images.image1..`, keep `vae` wired!).
+"""
+
+
+def build_ideogram46_t2i(template):
+    g = Graph(template)
+    g.title(5, "in_prompt")
+    g.set_widget(5, "value", "Studio concept render of a weathered sci-fi cargo shuttle, centered on a neutral #808080 mid-grey background, flat soft studio lighting, no ground shadow, orthographic front view.")
+    g.title(6, "in_use_magic_prompt")
+    g.title(11, "in_seed")
+    g.title(15, "in_steps")
+    g.title(16, "in_resolution")
+    g.set_widget(16, "aspect_ratio", "1:1 (Square)")
+    g.set_widget(16, "megapixels", 2)
+    g.title(18, "out_image")
+    g.set_widget(18, "filename_prefix", "image/ideogram46-t2i")
+    g.title(52, "out_caption")
+    g.note((-430, 820), (450, 420), IDEOGRAM46_T2I_NOTE, title="How to use")
+    return g.finish()
+
+
+def build_ideogram46_edit(template):
+    g = Graph(template)
+    # Fix upstream template bug: ResizeImageMaskNode #56 was bypassed (mode=4) despite the 32px grid requirement.
+    g.nodes[56]["mode"] = 0
+    g.title(5, "in_prompt")
+    g.set_widget(5, "value", "Change only the described detail while keeping framing, lighting, and everything else unchanged.")
+    g.title(6, "in_use_magic_prompt")
+    g.title(11, "in_seed")
+    g.title(15, "in_steps")
+    g.title(55, "in_image")
+    g.set_widget(55, "image", "input.png")
+    g.title(18, "out_image")
+    g.set_widget(18, "filename_prefix", "image/ideogram46-edit")
+    g.title(52, "out_caption")
+
+    # Add in_use_snapback toggle so local edits keep pixel preservation while viewpoint/3D turnaround edits bypass it.
+    use_sb = g.add("PrimitiveBoolean", (580, 1650), (400, 70), outputs=[("BOOLEAN", "BOOLEAN")],
+                   widgets={"value": True}, title="in_use_snapback", color=("#322", "#533"))
+    sw_sb = g.add("ComfySwitchNode", (2640, 1050), (270, 110),
+                  inputs=[("on_false", "IMAGE"), ("on_true", "IMAGE"), ("switch", "BOOLEAN", "widget")],
+                  outputs=[("output", "IMAGE")], widgets={"switch": True}, title="Switch: Snapback")
+    g.link(14, 0, sw_sb, "on_false")
+    g.link(61, 0, sw_sb, "on_true")
+    g.link(use_sb, 0, sw_sb, "switch")
+    g.link(sw_sb, "output", 18, "images")
+    g.note((-430, 820), (450, 460), IDEOGRAM46_EDIT_NOTE, title="How to use")
+    return g.finish()
+
+
 BUILDS = {
     "asset3d-pixal3d-multiview-ultrashape": ("3d_pixal3d_multi_views.json", build_multiview),
     "asset3d-single-ultrashape": ("3d_pixal3d_trellis2_image_to_model.json", build_single),
+    "image-ideogram46-t2i": ("image_ideogram_4_6_text_to_image.json", build_ideogram46_t2i),
+    "image-ideogram46-edit": ("image_ideogram_4_6_image_edit.json", build_ideogram46_edit),
 }
 
 

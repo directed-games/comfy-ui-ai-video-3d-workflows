@@ -112,9 +112,30 @@ def mask_bbox(mask):
     return int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
 
 
+def edge_bleed_rgb(rgb, alpha, iters=6):
+    """Extend foreground RGB outward into transparent pixels before Lanczos resizing so negative filter lobes
+    never pull black background into silhouette edges."""
+    valid = (alpha > 0.5).float()
+    if valid.all() or not valid.any():
+        return rgb
+    c = (rgb * valid).movedim(-1, 0)[None]   # [1, 3, H, W]
+    m = valid.movedim(-1, 0)[None]           # [1, 1, H, W]
+    for _ in range(iters):
+        c_sum = torch.nn.functional.avg_pool2d(c, kernel_size=3, stride=1, padding=1)
+        m_sum = torch.nn.functional.avg_pool2d(m, kernel_size=3, stride=1, padding=1)
+        filled = c_sum / m_sum.clamp_min(1e-6)
+        has_nbr = (m_sum > 1e-6).float()
+        c = torch.where(m > 0.5, c, filled * has_nbr)
+        m = torch.where(m > 0.5, m, has_nbr)
+        if m.min() > 0.5:
+            break
+    return c[0].movedim(0, -1).clamp(0.0, 1.0)
+
+
 def frame_views(images, masks, mode, size, pad_factor):
-    """images: list of [H, W, 3|4] in 0..1, masks: list of [H, W] foreground. Returns one [size, size, 3]
-    per view: the subject on black, centred, all views at one scale.
+    """images: list of [H, W, 3|4] in 0..1, masks: list of [H, W] foreground. Returns (out_images, out_masks,
+    framed_sizes): one [size, size, 3] subject-on-black image and one [size, size] foreground mask per view,
+    all views at one scale.
 
     The multi-view rig expects the subject at the same scale in every view. Cropping each view to its own
     outline breaks that for anything long: a ship seen nose-on would be enlarged to fill the frame like its
@@ -130,28 +151,34 @@ def frame_views(images, masks, mode, size, pad_factor):
     extents = [max(w, h) * f for w, h, f in zip(widths, heights, factors)]
     shared = max(extents)
 
-    out, framed_sizes = [], []
+    out, out_masks, framed_sizes = [], [], []
     for image, mask, box, f, extent in zip(images, masks, boxes, factors, extents):
         k = size / (pad_factor * extent) if mode == "per_view" else f * size / (pad_factor * shared)
-        out.append(place_view(image, mask, box, k, size))
+        img, msk = place_view(image, mask, box, k, size)
+        out.append(img)
+        out_masks.append(msk)
         framed_sizes.append(((box[3] - box[2]) * k, (box[1] - box[0]) * k))  # (width, height) in pixels
-    return out, framed_sizes
+    return out, out_masks, framed_sizes
 
 
 def place_view(image, mask, box, k, size, k_x=None):
-    """Cut the subject out with its mask, scale it by k (k_x across, if given) and centre it on a black
-    size x size square."""
+    """Cut the subject out with its mask, edge-bleed RGB before Lanczos resizing (avoiding dark border halos),
+    scale by k (k_x across, if given), and centre on a black size x size square. Returns (rgb, mask)."""
     y0, y1, x0, x1 = box
     new_h = max(1, min(size, int(round((y1 - y0) * k))))
     new_w = max(1, min(size, int(round((x1 - x0) * (k if k_x is None else k_x)))))
     alpha = mask[y0:y1, x0:x1].float().clamp(0.0, 1.0)[..., None]
-    crop = torch.cat([image[y0:y1, x0:x1, :3].float() * alpha, alpha], dim=-1)  # premultiplied on black
-    crop = comfy.utils.common_upscale(crop.movedim(-1, 0)[None], new_w, new_h, "lanczos", "disabled")[0]
-    crop = crop.movedim(0, -1).clamp(0.0, 1.0)
-    canvas = torch.zeros((size, size, 3), dtype=torch.float32, device=crop.device)
+    rgb = edge_bleed_rgb(image[y0:y1, x0:x1, :3].float(), alpha)
+    rgb_rs = comfy.utils.common_upscale(rgb.movedim(-1, 0)[None], new_w, new_h, "lanczos", "disabled")[0]
+    rgb_rs = rgb_rs.movedim(0, -1).clamp(0.0, 1.0)
+    alpha_rs = torch.nn.functional.interpolate(alpha.movedim(-1, 0)[None], size=(new_h, new_w),
+                                               mode="bilinear", align_corners=False)[0].movedim(0, -1).clamp(0.0, 1.0)
+    canvas = torch.zeros((size, size, 3), dtype=torch.float32, device=rgb_rs.device)
+    canvas_mask = torch.zeros((size, size), dtype=torch.float32, device=rgb_rs.device)
     top, left = (size - new_h) // 2, (size - new_w) // 2
-    canvas[top:top + new_h, left:left + new_w] = crop[..., :3]
-    return canvas
+    canvas[top:top + new_h, left:left + new_w] = rgb_rs * alpha_rs
+    canvas_mask[top:top + new_h, left:left + new_w] = alpha_rs[..., 0]
+    return canvas, canvas_mask
 
 
 def frame_pole_view(image, mask, side_sizes, size):
@@ -172,7 +199,8 @@ def frame_pole_view(image, mask, side_sizes, size):
     # plan view rarely has exactly the proportions the side views imply (measured: 1.62 : 1 against 1.37 : 1),
     # and the mesh follows the side views.
     k = k_length if k_length is not None else k_width
-    return torch.flip(place_view(image, mask, box, k, size, k_x=k_width), dims=[0, 1])
+    img, msk = place_view(image, mask, box, k, size, k_x=k_width)
+    return torch.flip(img, dims=[0, 1]), torch.flip(msk, dims=[0, 1])
 
 
 class Asset3DFrameViews(IO.ComfyNode):
@@ -204,7 +232,12 @@ class Asset3DFrameViews(IO.ComfyNode):
                                          "the picture. Used for texture projection only.") for name in POLE_NAMES],
                 *[IO.Mask.Input(f"{name}_mask", optional=True) for name in POLE_NAMES],
             ],
-            outputs=[IO.Image.Output(display_name=name) for name in VIEW_NAMES + POLE_NAMES],
+            outputs=[
+                *[IO.Image.Output(display_name=name) for name in VIEW_NAMES + POLE_NAMES],
+                IO.Mask.Output(display_name="front_mask"),
+                IO.Mask.Output(display_name="masks_4"),
+                IO.Mask.Output(display_name="masks_6"),
+            ],
         )
 
     @classmethod
@@ -225,17 +258,27 @@ class Asset3DFrameViews(IO.ComfyNode):
         sides = {name: v for name, v in sides.items() if v is not None}
         if not sides:
             raise ValueError("Asset3DFrameViews needs at least one side view")
-        framed_list, sizes = frame_views([v[0] for v in sides.values()], [v[1] for v in sides.values()],
-                                         mode, size, pad_factor)
+        framed_list, framed_mask_list, sizes = frame_views(
+            [v[0] for v in sides.values()], [v[1] for v in sides.values()], mode, size, pad_factor)
         framed = dict(zip(sides, framed_list))
+        framed_masks = dict(zip(sides, framed_mask_list))
         side_sizes = dict(zip(sides, sizes))
         for name in POLE_NAMES:
             pole = view(name)
             if pole is not None:
-                framed[name] = frame_pole_view(pole[0], pole[1], side_sizes, size)
+                framed[name], framed_masks[name] = frame_pole_view(pole[0], pole[1], side_sizes, size)
         out_device = comfy.model_management.intermediate_device()
-        return IO.NodeOutput(*[framed[name][None].to(out_device) if name in framed else None
-                               for name in VIEW_NAMES + POLE_NAMES])
+        side_order = [n for n in VIEW_NAMES if n in framed_masks]
+        front_mask = framed_masks[side_order[0]][None].to(out_device)
+        masks_4 = torch.stack([framed_masks[n] for n in side_order], dim=0).to(out_device)
+        full_order = [n for n in VIEW_NAMES + POLE_NAMES if n in framed_masks]
+        masks_6 = torch.stack([framed_masks[n] for n in full_order], dim=0).to(out_device)
+        return IO.NodeOutput(
+            *[framed[name][None].to(out_device) if name in framed else None for name in VIEW_NAMES + POLE_NAMES],
+            front_mask,
+            masks_4,
+            masks_6,
+        )
 
 
 # ---------------------------------------------------------------------------------------------------------

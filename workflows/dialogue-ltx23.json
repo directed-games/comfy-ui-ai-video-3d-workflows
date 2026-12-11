@@ -185,14 +185,18 @@
    },
    "widgets_values": [
     "video/dialogue-ltx23",
-    "auto",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
    "widgets_values_named": {
     "filename_prefix": "video/dialogue-ltx23",
-    "format": "auto",
-    "format.codec": "auto",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
     "codec": "auto"
    }
   },
@@ -3175,7 +3179,7 @@
      "name": "resized",
      "type": "IMAGE",
      "links": [
-      75
+      65
      ]
     }
    ],
@@ -3298,12 +3302,12 @@
    },
    "widgets_values": [
     "gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors",
-    1,
+    0,
     1
    ],
    "widgets_values_named": {
     "lora_name": "gemma-3-12b-it-abliterated_lora_rank64_bf16.safetensors",
-    "strength_model": 1,
+    "strength_model": 0,
     "strength_clip": 1
    }
   },
@@ -3709,88 +3713,6 @@
    }
   },
   {
-   "id": 350,
-   "type": "ResizeImageMaskNode",
-   "pos": [
-    1350,
-    4570
-   ],
-   "size": [
-    300,
-    142
-   ],
-   "flags": {},
-   "order": 37,
-   "mode": 0,
-   "inputs": [
-    {
-     "localized_name": "input",
-     "name": "input",
-     "type": "IMAGE,MASK",
-     "link": 75
-    },
-    {
-     "localized_name": "resize_type",
-     "name": "resize_type",
-     "type": "COMFY_DYNAMICCOMBO_V3",
-     "widget": {
-      "name": "resize_type"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "longer_size",
-     "name": "resize_type.longer_size",
-     "type": "INT",
-     "widget": {
-      "name": "resize_type.longer_size"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "scale_method",
-     "name": "scale_method",
-     "type": "COMBO",
-     "widget": {
-      "name": "scale_method"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "resized",
-     "name": "resized",
-     "type": "IMAGE",
-     "links": [
-      65
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ResizeImageMaskNode",
-    "cnr_id": "comfy-core",
-    "ver": "0.7.0",
-    "enableTabs": false,
-    "tabWidth": 65,
-    "tabXOffset": 10,
-    "hasSecondTab": false,
-    "secondTabText": "Send Back",
-    "secondTabOffset": 80,
-    "secondTabWidth": 65
-   },
-   "widgets_values": [
-    "scale longer dimension",
-    1536,
-    "lanczos"
-   ],
-   "widgets_values_named": {
-    "resize_type": "scale longer dimension",
-    "resize_type.longer_size": 1536,
-    "scale_method": "lanczos"
-   }
-  },
-  {
    "id": 401,
    "type": "LoadImage",
    "pos": [
@@ -3935,7 +3857,7 @@
      "name": "resized",
      "type": "IMAGE",
      "links": [
-      79
+      80
      ]
     }
    ],
@@ -3963,88 +3885,6 @@
     "resize_type.width": 1920,
     "resize_type.height": 1088,
     "resize_type.crop": "center",
-    "scale_method": "lanczos"
-   }
-  },
-  {
-   "id": 403,
-   "type": "ResizeImageMaskNode",
-   "pos": [
-    -150,
-    1100
-   ],
-   "size": [
-    300,
-    142
-   ],
-   "flags": {},
-   "order": 39,
-   "mode": 0,
-   "inputs": [
-    {
-     "localized_name": "input",
-     "name": "input",
-     "type": "IMAGE,MASK",
-     "link": 79
-    },
-    {
-     "localized_name": "resize_type",
-     "name": "resize_type",
-     "type": "COMFY_DYNAMICCOMBO_V3",
-     "widget": {
-      "name": "resize_type"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "longer_size",
-     "name": "resize_type.longer_size",
-     "type": "INT",
-     "widget": {
-      "name": "resize_type.longer_size"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "scale_method",
-     "name": "scale_method",
-     "type": "COMBO",
-     "widget": {
-      "name": "scale_method"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "resized",
-     "name": "resized",
-     "type": "IMAGE",
-     "links": [
-      80
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ResizeImageMaskNode",
-    "cnr_id": "comfy-core",
-    "ver": "0.7.0",
-    "enableTabs": false,
-    "tabWidth": 65,
-    "tabXOffset": 10,
-    "hasSecondTab": false,
-    "secondTabText": "Send Back",
-    "secondTabOffset": 80,
-    "secondTabWidth": 65
-   },
-   "widgets_values": [
-    "scale longer dimension",
-    1536,
-    "lanczos"
-   ],
-   "widgets_values_named": {
-    "resize_type": "scale longer dimension",
-    "resize_type.longer_size": 1536,
     "scale_method": "lanczos"
    }
   },
@@ -5716,7 +5556,7 @@
   ],
   [
    65,
-   350,
+   297,
    0,
    334,
    0,
@@ -5772,7 +5612,7 @@
   ],
   [
    80,
-   403,
+   402,
    0,
    404,
    0,
@@ -6067,14 +5907,6 @@
    "STRING"
   ],
   [
-   75,
-   297,
-   0,
-   350,
-   0,
-   "IMAGE"
-  ],
-  [
    76,
    401,
    0,
@@ -6097,14 +5929,6 @@
    402,
    3,
    "INT"
-  ],
-  [
-   79,
-   402,
-   0,
-   403,
-   0,
-   "IMAGE"
   ],
   [
    98,

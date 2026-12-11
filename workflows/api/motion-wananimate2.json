@@ -1,0 +1,1040 @@
+{
+ "189": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "reference.png"
+  },
+  "_meta": {
+   "title": "in_reference_image"
+  }
+ },
+ "240": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "drive.mp4"
+  },
+  "_meta": {
+   "title": "in_pose_video"
+  }
+ },
+ "672:578": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan_animate_2_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "672:580": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "CLIPLoader"
+  }
+ },
+ "672:583": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "clip_vision_h.safetensors"
+  },
+  "_meta": {
+   "title": "CLIPVisionLoader"
+  }
+ },
+ "672:584": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "Wan2_1_VAE_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "672:595": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "240",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetVideoComponents"
+  }
+ },
+ "672:288": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "240",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetVideoComponents"
+  }
+ },
+ "672:593": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "lcm"
+  },
+  "_meta": {
+   "title": "KSamplerSelect"
+  }
+ },
+ "672:635": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 81
+  },
+  "_meta": {
+   "title": "Int (fragment_length)"
+  }
+ },
+ "672:654": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 0
+  },
+  "_meta": {
+   "title": "PrimitiveInt"
+  }
+ },
+ "672:579": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+   "strength_model": 1,
+   "model": [
+    "672:578",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "672:600": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "resize_type": "scale dimensions",
+   "resize_type.width": 480,
+   "resize_type.height": 848,
+   "resize_type.crop": "center",
+   "scale_method": "area",
+   "input": [
+    "672:595",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ResizeImageMaskNode"
+  }
+ },
+ "672:581": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+   "clip": [
+    "672:580",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIP Text Encode (Negative Prompt)"
+  }
+ },
+ "672:582": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "Character appearance description: a woman with pale iridescent skin, sculpted pearl-white shell-shaped hair, pointed ears, gold drop earrings and a layered gold necklace, loose rust-orange jumpsuit, barefoot, full body from head to toe.\nBackground description: open desert with sand dunes, blue sky with thin cirrus clouds, two small pale moons, natural daylight.",
+   "clip": [
+    "672:580",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIP Text Encode (Positive Prompt)"
+  }
+ },
+ "672:585": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "A woman dancing.",
+   "clip": [
+    "672:580",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPTextEncode"
+  }
+ },
+ "672:537": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "672:288",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetImageSize"
+  }
+ },
+ "672:596": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "672:600",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetImageSize"
+  }
+ },
+ "672:599": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 0,
+   "length": 1,
+   "image": [
+    "672:600",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ImageFromBatch"
+  }
+ },
+ "672:586": {
+  "class_type": "ContextWindowsManual",
+  "inputs": {
+   "context_length": 21,
+   "context_overlap": 8,
+   "context_schedule": "standard_static",
+   "context_stride": 1,
+   "closed_loop": false,
+   "fuse_method": "pyramid",
+   "dim": 2,
+   "freenoise": true,
+   "cond_retain_index_list": "0",
+   "split_conds_to_windows": false,
+   "latent_retain_index_list": "",
+   "causal_window_fix": true,
+   "model": [
+    "672:579",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ContextWindowsManual"
+  }
+ },
+ "672:636": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "floor((a - 2) / (b - 1))",
+   "values.a": [
+    "672:537",
+    2
+   ],
+   "values.b": [
+    "672:635",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "672:667": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "(a % 4 == 1) and ((b - 1) % 4 == 0)",
+   "values.a": [
+    "672:537",
+    2
+   ],
+   "values.b": [
+    "672:635",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Exact w/o trim? (F%4==1 and b%4==1)"
+  }
+ },
+ "672:590": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "resize_type": "scale dimensions",
+   "resize_type.width": [
+    "672:596",
+    0
+   ],
+   "resize_type.height": [
+    "672:596",
+    1
+   ],
+   "resize_type.crop": "center",
+   "scale_method": "lanczos",
+   "input": [
+    "189",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ResizeImageMaskNode"
+  }
+ },
+ "672:598": {
+  "class_type": "CLIPVisionEncode",
+  "inputs": {
+   "crop": "none",
+   "clip_vision": [
+    "672:583",
+    0
+   ],
+   "image": [
+    "672:599",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPVisionEncode"
+  }
+ },
+ "672:645": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a + 1",
+   "values.a": [
+    "672:636",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "672:588": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": false,
+   "on_false": [
+    "672:579",
+    0
+   ],
+   "on_true": [
+    "672:586",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ComfySwitchNode"
+  }
+ },
+ "672:639": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "4 * ceil((a - b * c + c - 1) / 4) + 1",
+   "values.a": [
+    "672:537",
+    2
+   ],
+   "values.b": [
+    "672:635",
+    0
+   ],
+   "values.c": [
+    "672:636",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "672:589": {
+  "class_type": "CLIPVisionEncode",
+  "inputs": {
+   "crop": "none",
+   "clip_vision": [
+    "672:583",
+    0
+   ],
+   "image": [
+    "672:590",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "CLIPVisionEncode"
+  }
+ },
+ "672:642": {
+  "class_type": "StartLoop",
+  "inputs": {
+   "mode": "simple",
+   "mode.num_iterations": [
+    "672:645",
+    1
+   ],
+   "cache_iterations": false
+  },
+  "_meta": {
+   "title": "StartLoop"
+  }
+ },
+ "672:594": {
+  "class_type": "WanAnimate2Cache",
+  "inputs": {
+   "device": "gpu",
+   "dtype": "int8",
+   "model": [
+    "672:588",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "WanAnimate2Cache"
+  }
+ },
+ "672:646": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "672:642",
+    2
+   ],
+   "on_false": [
+    "672:635",
+    0
+   ],
+   "on_true": [
+    "672:639",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "If/Else Switch(length)"
+  }
+ },
+ "672:649": {
+  "class_type": "GetItemFromList",
+  "inputs": {
+   "index": 0,
+   "list": [
+    "672:642",
+    4
+   ]
+  },
+  "_meta": {
+   "title": "GetItemFromList"
+  }
+ },
+ "672:653": {
+  "class_type": "GetItemFromList",
+  "inputs": {
+   "index": 1,
+   "list": [
+    "672:642",
+    4
+   ]
+  },
+  "_meta": {
+   "title": "GetItemFromList"
+  }
+ },
+ "672:591": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "scheduler": "simple",
+   "steps": 6,
+   "denoise": 1,
+   "model": [
+    "672:594",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicScheduler"
+  }
+ },
+ "672:592": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "shift": 5,
+   "model": [
+    "672:594",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingSD3"
+  }
+ },
+ "672:651": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "672:642",
+    1
+   ],
+   "on_false": [
+    "672:649",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "If/Else Switch (continue_motion)"
+  }
+ },
+ "672:652": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "672:642",
+    1
+   ],
+   "on_false": [
+    "672:653",
+    0
+   ],
+   "on_true": [
+    "672:654",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "If/Else Switch(video_frame_offset)"
+  }
+ },
+ "672:587": {
+  "class_type": "WanAnimate2ToVideo",
+  "inputs": {
+   "width": [
+    "672:596",
+    0
+   ],
+   "height": [
+    "672:596",
+    1
+   ],
+   "length": [
+    "672:646",
+    0
+   ],
+   "batch_size": 1,
+   "video_frame_offset": [
+    "672:652",
+    0
+   ],
+   "pose_strength": 1,
+   "pose_start_percent": 0,
+   "pose_end_percent": 1,
+   "reference_image_strength": 1,
+   "positive": [
+    "672:582",
+    0
+   ],
+   "negative": [
+    "672:581",
+    0
+   ],
+   "vae": [
+    "672:584",
+    0
+   ],
+   "reference_image": [
+    "672:590",
+    0
+   ],
+   "pose_video": [
+    "672:600",
+    0
+   ],
+   "clip_vision_output": [
+    "672:589",
+    0
+   ],
+   "positive_pose": [
+    "672:585",
+    0
+   ],
+   "clip_vision_output_pose": [
+    "672:598",
+    0
+   ],
+   "continue_motion": [
+    "672:651",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "WanAnimate2ToVideo"
+  }
+ },
+ "672:597": {
+  "class_type": "SamplerCustom",
+  "inputs": {
+   "add_noise": true,
+   "noise_seed": 1,
+   "cfg": 1,
+   "model": [
+    "672:592",
+    0
+   ],
+   "positive": [
+    "672:587",
+    0
+   ],
+   "negative": [
+    "672:587",
+    1
+   ],
+   "sampler": [
+    "672:593",
+    0
+   ],
+   "sigmas": [
+    "672:591",
+    0
+   ],
+   "latent_image": [
+    "672:587",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustom"
+  }
+ },
+ "672:602": {
+  "class_type": "TrimVideoLatent",
+  "inputs": {
+   "trim_amount": [
+    "672:587",
+    3
+   ],
+   "samples": [
+    "672:597",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "TrimVideoLatent"
+  }
+ },
+ "672:601": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "672:602",
+    0
+   ],
+   "vae": [
+    "672:584",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "672:604": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 1,
+   "length": 4096,
+   "image": [
+    "672:601",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ImageFromBatch"
+  }
+ },
+ "672:648": {
+  "class_type": "CreateList",
+  "inputs": {
+   "inputs.input0": [
+    "672:601",
+    0
+   ],
+   "inputs.input1": [
+    "672:587",
+    5
+   ]
+  },
+  "_meta": {
+   "title": "CreateList"
+  }
+ },
+ "672:605": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "672:642",
+    1
+   ],
+   "on_false": [
+    "672:604",
+    0
+   ],
+   "on_true": [
+    "672:601",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ComfySwitchNode"
+  }
+ },
+ "672:647": {
+  "class_type": "EndLoop",
+  "inputs": {
+   "accumulate": true,
+   "output_value": [
+    "672:605",
+    0
+   ],
+   "next_iteration_value": [
+    "672:648",
+    0
+   ],
+   "terminations.termination0": [
+    "672:587",
+    5
+   ]
+  },
+  "_meta": {
+   "title": "EndLoop"
+  }
+ },
+ "672:661": {
+  "class_type": "RebatchImages",
+  "inputs": {
+   "batch_size": [
+    "672:537",
+    2
+   ],
+   "images": [
+    "672:647",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "RebatchImages"
+  }
+ },
+ "672:670": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 0,
+   "length": [
+    "672:537",
+    2
+   ],
+   "image": [
+    "672:661",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Trim tail to F"
+  }
+ },
+ "672:671": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "672:667",
+    2
+   ],
+   "on_false": [
+    "672:670",
+    0
+   ],
+   "on_true": [
+    "672:661",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Apply tail trim?"
+  }
+ },
+ "672:245": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": [
+    "672:288",
+    2
+   ],
+   "bit_depth": "auto",
+   "color_space": "sRGB",
+   "codec": "none",
+   "images": [
+    "672:671",
+    0
+   ],
+   "audio": [
+    "672:288",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "CreateVideo"
+  }
+ },
+ "246": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/motion-wananimate2",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "re-encode",
+   "format.codec.encoding.crf": 15,
+   "codec": "auto",
+   "video": [
+    "672:245",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "out_video"
+  }
+ },
+ "291:78": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "240",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetVideoComponents"
+  }
+ },
+ "291:77": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "246",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetVideoComponents"
+  }
+ },
+ "291:416": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "291:77",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetImageSize"
+  }
+ },
+ "291:571": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "291:78",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetImageSize"
+  }
+ },
+ "291:572": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "min(a,b)",
+   "values.a": [
+    "291:416",
+    2
+   ],
+   "values.b": [
+    "291:571",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "291:417": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 0,
+   "length": [
+    "291:572",
+    1
+   ],
+   "image": [
+    "291:77",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ImageFromBatch"
+  }
+ },
+ "291:573": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "batch_index": 0,
+   "length": [
+    "291:572",
+    1
+   ],
+   "image": [
+    "291:78",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ImageFromBatch"
+  }
+ },
+ "291:79": {
+  "class_type": "ImageStitch",
+  "inputs": {
+   "direction": "right",
+   "match_image_size": true,
+   "spacing_width": 0,
+   "spacing_color": "white",
+   "image1": [
+    "291:417",
+    0
+   ],
+   "image2": [
+    "291:573",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ImageStitch"
+  }
+ },
+ "291:90": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "291:79",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "GetImageSize"
+  }
+ },
+ "291:290": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a & ~1",
+   "values.a": [
+    "291:90",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "291:96": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "a & ~1",
+   "values.a": [
+    "291:90",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "ComfyMathExpression"
+  }
+ },
+ "291:97": {
+  "class_type": "ResizeImageMaskNode",
+  "inputs": {
+   "resize_type": "scale dimensions",
+   "resize_type.width": [
+    "291:290",
+    1
+   ],
+   "resize_type.height": [
+    "291:96",
+    1
+   ],
+   "resize_type.crop": "center",
+   "scale_method": "area",
+   "input": [
+    "291:79",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ResizeImageMaskNode"
+  }
+ },
+ "291:80": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": [
+    "291:77",
+    2
+   ],
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "codec": "none",
+   "images": [
+    "291:97",
+    0
+   ],
+   "audio": [
+    "291:77",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "CreateVideo"
+  }
+ },
+ "292": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/motion-wananimate2_compare",
+   "format": "mp4",
+   "format.codec": "h264",
+   "format.codec.encoding": "re-encode",
+   "format.codec.encoding.crf": 15,
+   "codec": "auto",
+   "video": [
+    "291:80",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "out_video_compare"
+  }
+ }
+}

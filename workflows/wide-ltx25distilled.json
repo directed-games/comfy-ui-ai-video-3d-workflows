@@ -101,10 +101,21 @@
    },
    "widgets_values": [
     "video/wide-ltx25distilled",
-    "auto",
+    "mp4",
+    "h264",
+    "re-encode",
+    15,
     "auto"
    ],
-   "title": "out_video"
+   "title": "out_video",
+   "widgets_values_named": {
+    "filename_prefix": "video/wide-ltx25distilled",
+    "format": "mp4",
+    "format.codec": "h264",
+    "format.codec.encoding": "re-encode",
+    "format.codec.encoding.crf": 15,
+    "codec": "auto"
+   }
   },
   {
    "id": 254,
@@ -338,7 +349,7 @@
     "secondTabWidth": 65
    },
    "widgets_values": [
-    512,
+    768,
     64,
     64,
     16
@@ -1710,7 +1721,7 @@
     640,
     360,
     "center",
-    "nearest-exact"
+    "lanczos"
    ]
   },
   {
@@ -1787,7 +1798,7 @@
     640,
     360,
     "center",
-    "nearest-exact"
+    "lanczos"
    ]
   },
   {
