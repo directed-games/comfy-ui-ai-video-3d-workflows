@@ -432,8 +432,9 @@
    "sampling_mode.min_p": 0.05,
    "sampling_mode.repetition_penalty": 1.15,
    "sampling_mode.presence_penalty": 0,
-   "seed": 0,
-   "skip_think": true,
+   "sampling_mode.seed": 0,
+   "thinking": false,
+   "use_default_template": true,
    "clip": [
     "246",
     0
