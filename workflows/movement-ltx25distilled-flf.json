@@ -1201,7 +1201,12 @@
        97,
        25,
        1
-      ]
+      ],
+      "widgets_values_named": {
+       "frames_number": 97,
+       "frame_rate": 25,
+       "batch_size": 1
+      }
      },
      {
       "id": 200,
@@ -2951,7 +2956,7 @@
         ]
        }
       ],
-      "title": "Duration",
+      "title": "in_seconds",
       "properties": {
        "Node name for S&R": "PrimitiveInt",
        "cnr_id": "comfy-core",

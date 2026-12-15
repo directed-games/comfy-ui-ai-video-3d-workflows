@@ -42,7 +42,7 @@ DYNAMIC_WIDGET_MAPS = {
     "TextGenerateLTX2Prompt": [
         "prompt", "max_length", "sampling_mode", "sampling_mode.temperature", "sampling_mode.top_k",
         "sampling_mode.top_p", "sampling_mode.min_p", "sampling_mode.repetition_penalty",
-        "sampling_mode.presence_penalty", "seed", "control_after_generate", "skip_think",
+        "sampling_mode.seed", "sampling_mode.presence_penalty", "thinking", "use_default_template", "mtp",
     ],
 }
 
@@ -198,10 +198,20 @@ def flatten_graph(wf, schemas):
                 sg_inputs = sg.get("inputs") or []
                 proxy = (node.get("properties") or {}).get("proxyWidgets") or []
 
-                # Map instance links and promoted widget values onto subgraph input slots
+                # Map instance links and promoted widget values onto subgraph input slots. An instance lists only
+                # the subgraph inputs it shows as sockets, each under the subgraph input's own name, so the two lists
+                # are matched by name: by position, an instance that leaves one out (movement-pikah3 leaves out
+                # `prompt`) had every later link land one slot early - the frame's width on the prompt, its height
+                # on the width. Slot order is kept only for old files whose instance inputs name no subgraph input.
+                sg_names = {i.get("name") for i in sg_inputs}
+                by_name = {i.get("name"): i for i in inst_inputs if i.get("name") in sg_names}
+                positional = len(by_name) != len(inst_inputs)
                 wv_cursor = 0
                 for slot_i, sg_in in enumerate(sg_inputs):
-                    in_obj = inst_inputs[slot_i] if slot_i < len(inst_inputs) else {}
+                    if positional:
+                        in_obj = inst_inputs[slot_i] if slot_i < len(inst_inputs) else {}
+                    else:
+                        in_obj = by_name.get(sg_in.get("name")) or {}
                     lid = in_obj.get("link")
                     if lid is not None:
                         res = lookup_link(lid)

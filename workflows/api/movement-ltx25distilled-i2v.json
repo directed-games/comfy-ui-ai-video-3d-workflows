@@ -64,7 +64,7 @@
    "value": 5
   },
   "_meta": {
-   "title": "Duration"
+   "title": "in_seconds"
   }
  },
  "398:363": {
@@ -313,8 +313,9 @@
    "sampling_mode.min_p": 0.05,
    "sampling_mode.repetition_penalty": 1.15,
    "sampling_mode.presence_penalty": 0,
-   "seed": 0,
-   "skip_think": true,
+   "sampling_mode.seed": 0,
+   "thinking": false,
+   "use_default_template": true,
    "clip": [
     "398:393",
     0
@@ -335,7 +336,7 @@
     "398:378",
     1
    ],
-   "batch_size": 25,
+   "batch_size": 1,
    "audio_vae": [
     "398:386",
     0

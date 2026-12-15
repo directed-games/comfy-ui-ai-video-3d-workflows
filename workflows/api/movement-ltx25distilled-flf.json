@@ -128,7 +128,7 @@
    "value": 5
   },
   "_meta": {
-   "title": "Duration"
+   "title": "in_seconds"
   }
  },
  "251:205": {
@@ -245,7 +245,7 @@
     "251:226",
     1
    ],
-   "batch_size": 25,
+   "batch_size": 1,
    "audio_vae": [
     "251:227",
     0
@@ -333,8 +333,9 @@
    "sampling_mode.min_p": 0.05,
    "sampling_mode.repetition_penalty": 1.15,
    "sampling_mode.presence_penalty": 0,
-   "seed": 0,
-   "skip_think": true,
+   "sampling_mode.seed": 0,
+   "thinking": false,
+   "use_default_template": true,
    "clip": [
     "251:246",
     0

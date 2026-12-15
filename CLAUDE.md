@@ -14,4 +14,5 @@ Unified Directed Games repository for ComfyUI **image (Ideogram 4.6 Dev)**, **vi
 - Never enable `--use-sage-attention` globally (turns Wan-Dancer output solid black).
 - Never use lossy WebP for Normal or packed ORM maps in GLB exports (`export_image_format="AUTO"`, `export_tangents=True`).
 - Anything queueing on ComfyUI refuses to start while busy unless explicitly asked to wait.
+- Film post tools live in `tools/film/` (files in, files out, no storyboard or project knowledge; see `docs/film-toolkit.md`). Keep them that way.
 - Commit messages are one plain sentence saying what is now true.
